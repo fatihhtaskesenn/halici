@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ProductCard } from "@/components/product/product-card";
+import {
+  getCategories,
+  getCategoryBySlug,
+  getProducts,
+} from "@/features/products/queries";
+
+type Params = Promise<{ slug: string }>;
+
+export async function generateStaticParams() {
+  const categories = await getCategories();
+  return categories.map((c) => ({ slug: c.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Params;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const category = await getCategoryBySlug(slug);
+  if (!category) return { title: "Kategori bulunamadı" };
+  return {
+    title: category.name,
+    description: category.description,
+    alternates: { canonical: `/kategori/${category.slug}` },
+  };
+}
+
+export default async function CategoryPage({ params }: { params: Params }) {
+  const { slug } = await params;
+  const category = await getCategoryBySlug(slug);
+  if (!category) notFound();
+
+  const products = await getProducts({ kategori: category.slug });
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10">
+      <h1 className="font-serif text-3xl text-stone-900">{category.name}</h1>
+      <p className="mt-2 text-stone-700">{category.description}</p>
+
+      {products.length === 0 ? (
+        <div className="mt-8 rounded-md border border-stone-200 bg-white p-8 text-center text-stone-700">
+          Bu kategoride şu an listelenen ürün yok.
+        </div>
+      ) : (
+        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

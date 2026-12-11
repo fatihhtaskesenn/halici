@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand-50: #fbf4f1;
+  --color-brand-100: #f3e2db;
+  --color-brand-600: #8a3b2a;
+  --color-brand-700: #702f21;
+  --color-brand-800: #5a261b;
+  --font-serif: Georgia, "Times New Roman", serif;
+}
+
 :root {
   --background: #faf9f7;
   --foreground: #1c1917;
@@ -10,4 +19,9 @@ body {
   color: var(--foreground);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
 }
