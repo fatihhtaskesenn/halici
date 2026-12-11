@@ -10,7 +10,9 @@
   --color-brand-600: #8c3b25;
   --color-brand-700: #722f1d;
   --color-brand-800: #5a2416;
-  --font-serif: Georgia, "Times New Roman", serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+    Georgia, serif;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {
@@ -25,8 +27,14 @@ html {
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    sans-serif;
+  font-family: "Segoe UI Variable Text", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-brand-600);
+  color: #fff;
 }
 
 :focus-visible {
@@ -34,26 +42,139 @@ body {
   outline-offset: 3px;
 }
 
+/* ---------- Hareket ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes reveal-mask {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Sayfa/hero yüklenirken kademeli giriş */
+.rise {
+  animation: rise 0.9s var(--ease-out-expo) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+.mask-in {
+  animation: reveal-mask 1.2s var(--ease-out-expo) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+.page-enter {
+  animation: fade 0.5s ease-out both;
+}
+
+/* Kaydırınca beliren bölümler. JS kapalıysa içerik her zaman görünür. */
+@media (scripting: enabled) {
+  .reveal:not([data-in]) {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  .reveal {
+    transition:
+      opacity 0.9s var(--ease-out-expo),
+      transform 0.9s var(--ease-out-expo);
+    transition-delay: calc(var(--d, 0) * 1ms);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+  .rise,
+  .mask-in,
+  .page-enter {
+    animation: none !important;
+  }
+  .reveal:not([data-in]) {
+    opacity: 1 !important;
+    transform: none !important;
+  }
   * {
-    transition: none !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
 @layer components {
   .eyebrow {
-    @apply text-[11px] font-medium uppercase tracking-[0.22em] text-brand-600;
+    @apply inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.24em] text-brand-600;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply h-px w-8 bg-brand-600;
+  }
+
+  /* Dolgu geçişli butonlar */
+  .btn-primary,
+  .btn-outline {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden px-8 py-4 text-xs font-medium uppercase tracking-[0.2em] transition-colors duration-500;
+    z-index: 0;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 bg-ink px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-white transition-colors hover:bg-brand-700;
+    @apply bg-ink text-white;
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 border border-ink px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:bg-ink hover:text-white;
+    @apply border border-ink text-ink hover:text-white;
   }
+  .btn-primary::before,
+  .btn-outline::before {
+    content: "";
+    @apply absolute inset-0 -z-10 origin-left scale-x-0 transition-transform duration-500;
+    transition-timing-function: var(--ease-out-expo);
+  }
+  .btn-primary::before {
+    @apply bg-brand-600;
+  }
+  .btn-outline::before {
+    @apply bg-ink;
+  }
+  .btn-primary:hover::before,
+  .btn-outline:hover::before {
+    @apply scale-x-100;
+  }
+
+  /* Animasyonlu alt çizgi */
+  .link-u {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    transition: background-size 0.5s var(--ease-out-expo);
+    padding-bottom: 4px;
+  }
+  .link-u:hover,
+  .link-u[aria-current="page"] {
+    background-size: 100% 1px;
+  }
+
   .page-title {
-    @apply font-serif text-4xl leading-[1.1] tracking-tight text-ink sm:text-5xl;
+    @apply font-serif text-4xl leading-[1.05] tracking-tight text-ink sm:text-5xl;
+  }
+  .display {
+    @apply font-serif text-5xl leading-[1.02] tracking-tight text-ink sm:text-7xl;
   }
 }

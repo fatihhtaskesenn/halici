@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { Price } from "@/components/ui/price";
 import { RugPlaceholder } from "@/components/ui/rug-placeholder";
 import { StockLabel } from "@/components/ui/stock-label";
@@ -9,8 +10,8 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="group">
       <Link href={`/urunler/${product.slug}`} className="block">
-        <div className="overflow-hidden bg-sand">
-          <div className="transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+        <div className="relative overflow-hidden bg-sand">
+          <div className="transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]">
             {image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -23,12 +24,16 @@ export function ProductCard({ product }: { product: Product }) {
               <RugPlaceholder tone={product.tone} />
             )}
           </div>
+          <div className="absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between bg-ink px-4 py-3 text-[11px] font-medium tracking-[0.2em] text-white uppercase transition-transform duration-500 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0">
+            İncele
+            <ArrowRight aria-hidden className="size-4" />
+          </div>
         </div>
-        <div className="mt-4 space-y-1.5 border-t border-line pt-3">
+        <div className="mt-4 space-y-1.5">
           <p className="text-[11px] tracking-[0.18em] text-stone-500 uppercase">
             {product.widthCm} × {product.lengthCm} cm · {product.color}
           </p>
-          <h3 className="font-serif text-xl leading-snug text-ink transition-colors group-hover:text-brand-600">
+          <h3 className="font-serif text-xl leading-snug text-ink transition-colors duration-300 group-hover:text-brand-600">
             {product.name}
           </h3>
           <div className="flex items-baseline justify-between gap-3 pt-1">

@@ -9,11 +9,11 @@ const NAV = [
 ];
 
 const navLink =
-  "text-[11px] font-medium uppercase tracking-[0.2em] text-ink/80 transition-colors hover:text-brand-600";
+  "link-u text-[11px] font-medium uppercase tracking-[0.2em] text-ink/80 transition-colors hover:text-brand-600";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper">
+    <header className="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
         <Link
           href="/"

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/product/product-card";
+import { Reveal } from "@/components/ui/reveal";
 import {
   getCategories,
   getCategoryBySlug,
@@ -48,8 +49,10 @@ export default async function CategoryPage({ params }: { params: Params }) {
         </div>
       ) : (
         <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 lg:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
+          {products.map((product, index) => (
+            <Reveal key={product.id} delay={(index % 4) * 90}>
+              <ProductCard product={product} />
+            </Reveal>
           ))}
         </div>
       )}
