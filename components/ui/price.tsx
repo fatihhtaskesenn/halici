@@ -12,7 +12,11 @@ export function Price({ priceKurus, salePriceKurus, size = "md" }: PriceProps) {
     return (
       <p className="flex flex-wrap items-baseline gap-2">
         <span
-          className={big ? "text-2xl font-semibold text-brand-700" : "font-semibold text-brand-700"}
+          className={
+            big
+              ? "font-serif text-3xl text-brand-600"
+              : "font-medium text-brand-600"
+          }
         >
           {formatCurrencyFromKurus(salePriceKurus)}
         </span>
@@ -23,7 +27,7 @@ export function Price({ priceKurus, salePriceKurus, size = "md" }: PriceProps) {
     );
   }
   return (
-    <p className={big ? "text-2xl font-semibold text-stone-900" : "font-semibold text-stone-900"}>
+    <p className={big ? "font-serif text-3xl text-ink" : "font-medium text-ink"}>
       {formatCurrencyFromKurus(priceKurus)}
     </p>
   );

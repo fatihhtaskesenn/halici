@@ -8,28 +8,30 @@ const NAV = [
   { href: "/iletisim", label: "İletişim" },
 ];
 
+const navLink =
+  "text-[11px] font-medium uppercase tracking-[0.2em] text-ink/80 transition-colors hover:text-brand-600";
+
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-stone-200 bg-[#faf9f7]/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-        <Link href="/" className="font-serif text-xl text-stone-900">
+    <header className="sticky top-0 z-30 border-b border-line bg-paper">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
+        <Link
+          href="/"
+          className="font-serif text-xl tracking-[0.12em] text-ink uppercase"
+        >
           {storeConfig.name}
         </Link>
 
-        <nav aria-label="Ana menü" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Ana menü" className="hidden items-center gap-10 md:flex">
           {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-sm text-stone-700 hover:text-brand-700"
-            >
+            <Link key={item.href} href={item.href} className={navLink}>
               {item.label}
             </Link>
           ))}
           {storeConfig.phone && (
             <a
               href={`tel:${storeConfig.phone.replace(/\s/g, "")}`}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700"
+              className="inline-flex items-center gap-2 border-l border-line pl-10 text-sm text-ink"
             >
               <Phone aria-hidden className="size-4" />
               {storeConfig.phone}
@@ -40,19 +42,19 @@ export function SiteHeader() {
         <details className="relative md:hidden">
           <summary
             aria-label="Menüyü aç"
-            className="flex cursor-pointer list-none items-center rounded-md p-2 text-stone-800 [&::-webkit-details-marker]:hidden"
+            className="flex cursor-pointer list-none items-center p-2 text-ink [&::-webkit-details-marker]:hidden"
           >
             <Menu aria-hidden className="size-6" />
           </summary>
           <nav
             aria-label="Mobil menü"
-            className="absolute right-0 mt-2 w-56 rounded-md border border-stone-200 bg-white p-2 shadow-md"
+            className="absolute right-0 mt-3 w-60 border border-line bg-paper py-2 shadow-lg"
           >
             {NAV.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="block rounded px-3 py-2.5 text-sm text-stone-800 hover:bg-stone-100"
+                className="block px-5 py-3 text-xs font-medium uppercase tracking-[0.2em] text-ink hover:bg-sand"
               >
                 {item.label}
               </Link>

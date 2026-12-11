@@ -45,23 +45,24 @@ export default async function CatalogPage({
   ]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="font-serif text-3xl text-stone-900">Halı kataloğu</h1>
-      <div className="mt-6">
+    <div className="mx-auto max-w-7xl px-5 py-14 lg:px-8">
+      <p className="eyebrow">Koleksiyon</p>
+      <h1 className="page-title mt-3">Halı kataloğu</h1>
+      <div className="mt-10">
         <ProductFilterForm categories={categories} colors={colors} values={filters} />
       </div>
 
-      <p className="mt-8 text-sm text-stone-600" aria-live="polite">
+      <p className="mt-8 text-[11px] tracking-[0.18em] text-stone-600 uppercase" aria-live="polite">
         {products.length} ürün listeleniyor
       </p>
 
       {products.length === 0 ? (
-        <div className="mt-6 rounded-md border border-stone-200 bg-white p-8 text-center text-stone-700">
+        <div className="mt-6 border border-line p-10 text-center text-stone-700">
           Aradığınız kriterlere uygun ürün bulunamadı. Filtreleri değiştirip
           tekrar deneyebilirsiniz.
         </div>
       ) : (
-        <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 lg:grid-cols-4">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

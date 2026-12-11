@@ -18,11 +18,12 @@ export default function ContactPage() {
     storeConfig.workingHours.length > 0;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="font-serif text-3xl text-stone-900">İletişim ve konum</h1>
+    <div className="mx-auto max-w-3xl px-5 py-14 lg:px-8">
+      <p className="eyebrow">Ziyaret edin</p>
+      <h1 className="page-title mt-3">İletişim ve konum</h1>
 
       {!hasAnything && (
-        <p className="mt-6 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+        <p className="mt-6 border border-amber-400 bg-amber-50 p-4 text-sm text-amber-900">
           Mağaza iletişim bilgileri henüz girilmedi. Adres, telefon, WhatsApp ve
           çalışma saatleri mağaza ayarlarından tanımlandığında burada
           görünecektir.
@@ -54,7 +55,7 @@ export default function ContactPage() {
             {storeConfig.phone && (
               <a
                 href={`tel:${storeConfig.phone.replace(/\s/g, "")}`}
-                className="inline-flex items-center gap-2 rounded-md bg-brand-700 px-5 py-3 text-white hover:bg-brand-800"
+                className="btn-primary"
               >
                 <Phone aria-hidden className="size-5" /> Ara
               </a>
@@ -64,7 +65,7 @@ export default function ContactPage() {
                 href={whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-md bg-emerald-700 px-5 py-3 text-white hover:bg-emerald-800"
+                className="inline-flex items-center justify-center gap-2 bg-emerald-800 px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-white transition-colors hover:bg-emerald-900"
               >
                 <MessageCircle aria-hidden className="size-5" /> WhatsApp
               </a>

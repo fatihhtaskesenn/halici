@@ -1,17 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #fbf4f1;
-  --color-brand-100: #f3e2db;
-  --color-brand-600: #8a3b2a;
-  --color-brand-700: #702f21;
-  --color-brand-800: #5a261b;
+  --color-ink: #1c1815;
+  --color-paper: #f5f1ea;
+  --color-sand: #e9e1d4;
+  --color-line: #d8cebe;
+  --color-brand-50: #f8efe9;
+  --color-brand-100: #efd9cd;
+  --color-brand-600: #8c3b25;
+  --color-brand-700: #722f1d;
+  --color-brand-800: #5a2416;
   --font-serif: Georgia, "Times New Roman", serif;
 }
 
 :root {
-  --background: #faf9f7;
-  --foreground: #1c1917;
+  --background: #f5f1ea;
+  --foreground: #1c1815;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -23,5 +31,29 @@ body {
 
 :focus-visible {
   outline: 2px solid var(--color-brand-600);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition: none !important;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.22em] text-brand-600;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-ink px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-white transition-colors hover:bg-brand-700;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 border border-ink px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:bg-ink hover:text-white;
+  }
+  .page-title {
+    @apply font-serif text-4xl leading-[1.1] tracking-tight text-ink sm:text-5xl;
+  }
 }

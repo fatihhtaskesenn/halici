@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 const LABELS: Record<PublicStockStatus, string> = {
   in_stock: "Stokta",
   out_of_stock: "Tükendi",
-  ask_store: "Stok için mağazaya sorun",
+  ask_store: "Mağazaya sorun",
 };
 
 const STYLES: Record<PublicStockStatus, string> = {
@@ -15,7 +15,12 @@ const STYLES: Record<PublicStockStatus, string> = {
 
 export function StockLabel({ status }: { status: PublicStockStatus }) {
   return (
-    <span className={cn("text-sm font-medium", STYLES[status])}>
+    <span
+      className={cn(
+        "text-[11px] font-medium tracking-[0.14em] uppercase",
+        STYLES[status]
+      )}
+    >
       {LABELS[status]}
     </span>
   );

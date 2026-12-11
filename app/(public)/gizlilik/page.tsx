@@ -7,11 +7,12 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="font-serif text-3xl text-stone-900">
+    <div className="mx-auto max-w-3xl px-5 py-14 lg:px-8">
+      <p className="eyebrow">Bilgilendirme</p>
+      <h1 className="page-title mt-3">
         Gizlilik ve iletişim bilgilendirmesi
       </h1>
-      <p className="mt-4 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+      <p className="mt-6 border border-amber-400 bg-amber-50 p-4 text-sm text-amber-900">
         Bu metin taslaktır ve hukuki danışmanlık yerine geçmez. Yayına almadan
         önce mağazanın gerçek veri işleme uygulamalarına göre gözden geçirilip
         tamamlanmalıdır.

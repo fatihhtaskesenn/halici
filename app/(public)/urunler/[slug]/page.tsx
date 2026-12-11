@@ -56,23 +56,26 @@ export default async function ProductPage({ params }: { params: Params }) {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <nav aria-label="Konum" className="text-sm text-stone-600">
-        <Link href="/urunler" className="hover:text-brand-700">
+    <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
+      <nav
+        aria-label="Konum"
+        className="text-[11px] tracking-[0.18em] text-stone-600 uppercase"
+      >
+        <Link href="/urunler" className="hover:text-brand-600">
           Halılar
         </Link>
         {category && (
           <>
             {" / "}
-            <Link href={`/kategori/${category.slug}`} className="hover:text-brand-700">
+            <Link href={`/kategori/${category.slug}`} className="hover:text-brand-600">
               {category.name}
             </Link>
           </>
         )}
       </nav>
 
-      <div className="mt-6 grid gap-8 md:grid-cols-2">
-        <div className="space-y-3">
+      <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-16">
+        <div className="space-y-4 lg:col-span-7">
           {product.images.length > 0 ? (
             product.images.map((src, index) => (
               // eslint-disable-next-line @next/next/no-img-element
@@ -85,39 +88,40 @@ export default async function ProductPage({ params }: { params: Params }) {
               />
             ))
           ) : (
-            <RugPlaceholder tone={product.tone} />
+            <RugPlaceholder tone={product.tone} ratio="aspect-[4/5]" />
           )}
         </div>
 
-        <div>
-          <h1 className="font-serif text-3xl text-stone-900">{product.name}</h1>
-          <div className="mt-4">
+        <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
+          <p className="eyebrow">{category?.name ?? "Halı"}</p>
+          <h1 className="page-title mt-3 text-4xl">{product.name}</h1>
+          <div className="mt-6 flex items-baseline justify-between gap-4 border-y border-line py-5">
             <Price
               size="lg"
               priceKurus={product.priceKurus}
               salePriceKurus={product.salePriceKurus}
             />
-          </div>
-          <div className="mt-2">
             <StockLabel status={product.stockStatus} />
           </div>
 
           <p className="mt-6 leading-7 text-stone-700">{product.description}</p>
 
-          <dl className="mt-6 divide-y divide-stone-200 border-y border-stone-200 text-sm">
+          <dl className="mt-6 divide-y divide-line border-y border-line text-sm">
             {specs
               .filter((row): row is [string, string] => Boolean(row[1]))
               .map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4 py-2.5">
-                  <dt className="text-stone-600">{label}</dt>
-                  <dd className="text-right font-medium text-stone-900">{value}</dd>
+                <div key={label} className="flex justify-between gap-4 py-3">
+                  <dt className="text-[11px] tracking-[0.16em] text-stone-600 uppercase">
+                    {label}
+                  </dt>
+                  <dd className="text-right font-medium text-ink">{value}</dd>
                 </div>
               ))}
           </dl>
 
           <div className="mt-8">
             <WhatsAppButton product={product} />
-            <p className="mt-3 text-xs text-stone-500">
+            <p className="mt-4 text-xs leading-5 text-stone-500">
               Butona tıkladığınızda WhatsApp, ürün bilgilerini içeren hazır bir
               mesajla açılır. Mesaj sizin cihazınızdan siz gönderdiğinizde
               iletilir.
@@ -127,9 +131,12 @@ export default async function ProductPage({ params }: { params: Params }) {
       </div>
 
       {related.length > 0 && (
-        <section className="mt-16">
-          <h2 className="font-serif text-2xl text-stone-900">Benzer halılar</h2>
-          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3">
+        <section className="mt-24">
+          <p className="eyebrow">Beğenebilirsiniz</p>
+          <h2 className="mt-3 font-serif text-3xl tracking-tight text-ink">
+            Benzer halılar
+          </h2>
+          <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
