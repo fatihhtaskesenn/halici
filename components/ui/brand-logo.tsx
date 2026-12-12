@@ -3,26 +3,23 @@ import { cn } from "@/lib/utils";
 
 interface BrandLogoProps {
   variant?: "header" | "footer" | "inline";
-  /** Koyu arka plan / şeffaf video üstü için logoyu beyaz tonlar. */
+  /** Koyu / esintili tema üzerinde logoyu kırık beyaz tonlar. */
   inverted?: boolean;
   className?: string;
 }
 
 const SIZE_CLASS: Record<NonNullable<BrandLogoProps["variant"]>, string> = {
   header: "h-10 w-auto sm:h-11",
-  footer: "h-11 w-auto",
+  footer: "h-12 w-auto",
   inline: "h-16 w-auto",
 };
 
-/**
- * Mağaza logosunu gösterir; koyu zeminli footer'da kontrast için açık zemin çerçevesi kullanır.
- */
 export function BrandLogo({
   variant = "header",
-  inverted = false,
+  inverted = true,
   className,
 }: BrandLogoProps) {
-  const img = (
+  return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={storeConfig.logoUrl}
@@ -32,15 +29,9 @@ export function BrandLogo({
       className={cn(
         "object-contain transition-all duration-300",
         SIZE_CLASS[variant],
-        inverted && "brightness-0 invert",
+        inverted && "brightness-0 invert opacity-95",
         className
       )}
     />
   );
-
-  if (variant === "footer") {
-    return <span className="inline-block bg-paper px-5 py-3">{img}</span>;
-  }
-
-  return img;
 }

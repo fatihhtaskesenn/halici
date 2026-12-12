@@ -14,20 +14,20 @@ export function Price({ priceKurus, salePriceKurus, size = "md" }: PriceProps) {
         <span
           className={
             big
-              ? "font-serif text-3xl text-brand-600"
-              : "font-medium text-brand-600"
+              ? "font-serif text-3xl text-brand-500"
+              : "font-medium text-brand-500"
           }
         >
           {formatCurrencyFromKurus(salePriceKurus)}
         </span>
-        <span className="text-sm text-stone-500 line-through">
+        <span className="text-sm text-muted line-through">
           {formatCurrencyFromKurus(priceKurus)}
         </span>
       </p>
     );
   }
   return (
-    <p className={big ? "font-serif text-3xl text-ink" : "font-medium text-ink"}>
+    <p className={big ? "font-serif text-3xl text-chalk" : "font-medium text-chalk"}>
       {formatCurrencyFromKurus(priceKurus)}
     </p>
   );

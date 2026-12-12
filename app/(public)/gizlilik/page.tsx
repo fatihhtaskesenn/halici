@@ -37,7 +37,7 @@ export default function PrivacyPage() {
       />
 
       <div className="mx-auto max-w-4xl px-5 py-16 lg:px-8 lg:py-24">
-        <Reveal className="border border-amber-400 bg-amber-50 p-5 text-sm leading-6 text-amber-900">
+        <Reveal className="border border-amber-400/35 bg-amber-950/35 p-5 text-sm leading-6 text-amber-200/90">
           Bu metin taslaktır ve hukuki danışmanlık yerine geçmez. Yayına almadan
           önce mağazanın gerçek veri işleme uygulamalarına göre gözden geçirilip
           tamamlanmalıdır.
@@ -47,12 +47,12 @@ export default function PrivacyPage() {
           {SECTIONS.map((sec, index) => (
             <li key={sec.title} className="py-8">
               <Reveal delay={index * 90} className="grid gap-4 sm:grid-cols-12">
-                <span className="font-serif text-3xl text-stone-400 sm:col-span-2">
+                <span className="font-serif text-3xl text-white/20 sm:col-span-2">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <div className="sm:col-span-10">
-                  <h2 className="font-serif text-2xl text-ink">{sec.title}</h2>
-                  <p className="mt-3 leading-7 text-stone-700">{sec.body}</p>
+                  <h2 className="font-serif text-2xl text-chalk">{sec.title}</h2>
+                  <p className="mt-3 leading-7 text-fog">{sec.body}</p>
                 </div>
               </Reveal>
             </li>

@@ -21,7 +21,7 @@ interface PageHeroProps {
 }
 
 /**
- * İç sayfalara ana sayfadaki sinematik koyu atmosferi ve şeffaf navigasyon uyumunu taşır.
+ * İç sayfalara ana sayfadaki esintili kıyı atmosferini taşır ve gövdeye yumuşak geçiş yapar.
  */
 export function PageHero({
   eyebrow,
@@ -36,8 +36,8 @@ export function PageHero({
     <>
       <section
         className={cn(
-          "relative w-full overflow-hidden bg-ink text-white",
-          compact ? "pt-28 pb-10 sm:pt-32 sm:pb-12" : "pt-36 pb-16 sm:pt-44 sm:pb-22"
+          "relative w-full overflow-hidden bg-paper text-chalk",
+          compact ? "pt-28 pb-10 sm:pt-32 sm:pb-12" : "pt-36 pb-16 sm:pt-44 sm:pb-20"
         )}
       >
         {ambientVideo && (
@@ -49,34 +49,34 @@ export function PageHero({
             playsInline
             preload="metadata"
             aria-hidden
-            className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-30"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-35"
           />
         )}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/75 to-black/65"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-ink/60"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/75 via-paper/35 to-transparent"
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-5 lg:px-8">
           {breadcrumbs && breadcrumbs.length > 0 && (
             <nav
               aria-label="Konum"
-              className="rise mb-4 flex flex-wrap items-center gap-2 text-[11px] tracking-[0.2em] text-white/65 uppercase"
+              className="rise mb-4 flex flex-wrap items-center gap-2 text-[11px] tracking-[0.2em] text-fog uppercase"
               style={{ "--d": 60 } as React.CSSProperties}
             >
               {breadcrumbs.map((item, idx) => (
                 <span key={`${item.label}-${idx}`} className="inline-flex items-center gap-2">
-                  {idx > 0 && <span aria-hidden className="text-white/35">/</span>}
+                  {idx > 0 && <span aria-hidden className="text-white/30">/</span>}
                   {item.href ? (
                     <Link href={item.href} className="transition-colors hover:text-white">
                       {item.label}
                     </Link>
                   ) : (
-                    <span className="text-white/90">{item.label}</span>
+                    <span className="text-chalk">{item.label}</span>
                   )}
                 </span>
               ))}
@@ -85,17 +85,16 @@ export function PageHero({
 
           {eyebrow && (
             <p
-              className="rise inline-flex items-center gap-3 text-[11px] font-medium tracking-[0.24em] text-brand-100 uppercase"
+              className="eyebrow rise"
               style={{ "--d": 100 } as React.CSSProperties}
             >
-              <span aria-hidden className="h-px w-8 bg-brand-100/70" />
               {eyebrow}
             </p>
           )}
 
           <h1
             className={cn(
-              "rise font-serif tracking-tight text-white",
+              "rise font-serif tracking-tight text-chalk",
               eyebrow ? "mt-4" : "mt-1",
               compact
                 ? "text-3xl leading-tight sm:text-4xl"
@@ -108,7 +107,7 @@ export function PageHero({
 
           {description && (
             <p
-              className="rise mt-5 max-w-xl text-base leading-7 text-white/75 sm:text-lg"
+              className="rise mt-5 max-w-xl text-base leading-7 text-fog sm:text-lg"
               style={{ "--d": 320 } as React.CSSProperties}
             >
               {description}

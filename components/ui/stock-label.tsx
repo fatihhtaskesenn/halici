@@ -8,9 +8,9 @@ const LABELS: Record<PublicStockStatus, string> = {
 };
 
 const STYLES: Record<PublicStockStatus, string> = {
-  in_stock: "text-emerald-800",
-  out_of_stock: "text-stone-500",
-  ask_store: "text-amber-800",
+  in_stock: "text-emerald-300/90",
+  out_of_stock: "text-muted",
+  ask_store: "text-amber-300/90",
 };
 
 export function StockLabel({ status }: { status: PublicStockStatus }) {

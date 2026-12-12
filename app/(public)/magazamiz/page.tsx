@@ -39,17 +39,17 @@ export default function AboutPage() {
       <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-5">
-            <BrandLogo variant="inline" />
-            <h2 className="mt-6 font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
+            <BrandLogo variant="inline" inverted />
+            <h2 className="mt-6 font-serif text-3xl leading-tight tracking-tight text-chalk sm:text-4xl">
               Halıyı yalnızca fotoğraftan değil, dokusuyla tanıyın.
             </h2>
-            <p className="mt-5 leading-7 text-stone-700">
+            <p className="mt-5 leading-7 text-fog">
               {storeConfig.name} dijital vitrininde güncel koleksiyonumuzu,
               ölçüleri ve fiyatları şeffaf biçimde inceleyebilir; beğendiğiniz
               model hakkında tek dokunuşla WhatsApp üzerinden bilgi sorabilir
               veya mağazamızı ziyaret edebilirsiniz.
             </p>
-            <p className="mt-6 border border-amber-400 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+            <p className="mt-6 border border-amber-400/35 bg-amber-950/35 p-4 text-sm leading-6 text-amber-200/90">
               Bu sayfanın kurumsal tanıtım metni geçicidir. Mağaza kuruluş
               hikâyesi ve detaylı bilgiler mağaza ayarlarından güncellenecektir.
             </p>
@@ -58,9 +58,9 @@ export default function AboutPage() {
           <Reveal delay={150} className="relative lg:col-span-7">
             <div
               aria-hidden
-              className="absolute -top-3 -right-3 hidden h-full w-full border border-brand-600/50 sm:block"
+              className="absolute -top-3 -right-3 hidden h-full w-full border border-brand-500/40 sm:block"
             />
-            <div className="relative aspect-video overflow-hidden border border-line bg-white shadow-sm">
+            <div className="relative aspect-video overflow-hidden border border-line bg-sand/80 shadow-lg">
               <video
                 src={storeConfig.introVideoUrl}
                 poster={storeConfig.logoSquareUrl}
@@ -70,18 +70,18 @@ export default function AboutPage() {
                 playsInline
                 preload="metadata"
                 aria-label={`${storeConfig.name} marka videosu`}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover opacity-95"
               />
             </div>
           </Reveal>
         </div>
       </section>
 
-      <section className="bg-ink text-white">
+      <section className="border-y border-line bg-white/[0.025]">
         <div className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
           <Reveal>
-            <p className="eyebrow !text-brand-100">Yaklaşımımız</p>
-            <h2 className="mt-4 max-w-xl font-serif text-3xl leading-tight tracking-tight sm:text-4xl">
+            <p className="eyebrow">Yaklaşımımız</p>
+            <h2 className="mt-4 max-w-xl font-serif text-3xl leading-tight tracking-tight text-chalk sm:text-4xl">
               Neye önem veriyoruz?
             </h2>
           </Reveal>
@@ -89,13 +89,13 @@ export default function AboutPage() {
             {PILLARS.map((item, index) => (
               <li key={item.title}>
                 <Reveal delay={index * 130}>
-                  <span className="font-serif text-5xl text-white/20">
+                  <span className="font-serif text-5xl text-white/15">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <h3 className="mt-3 border-t border-white/20 pt-4 font-serif text-2xl">
+                  <h3 className="mt-3 border-t border-line pt-4 font-serif text-2xl text-chalk">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-white/70">
+                  <p className="mt-2 text-sm leading-6 text-fog">
                     {item.text}
                   </p>
                 </Reveal>
@@ -107,10 +107,10 @@ export default function AboutPage() {
 
       <section className="mx-auto max-w-7xl px-5 pt-20 lg:px-8">
         <Reveal>
-          <div className="flex flex-col items-start justify-between gap-8 border border-line bg-sand px-8 py-14 sm:px-14 md:flex-row md:items-center">
+          <div className="flex flex-col items-start justify-between gap-8 border border-line bg-sand/60 px-8 py-14 sm:px-14 md:flex-row md:items-center">
             <div>
               <p className="eyebrow">Koleksiyon</p>
-              <h2 className="mt-3 max-w-xl font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
+              <h2 className="mt-3 max-w-xl font-serif text-3xl leading-tight tracking-tight text-chalk sm:text-4xl">
                 Mağazamızdaki halı modellerini şimdi keşfedin.
               </h2>
             </div>

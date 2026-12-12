@@ -48,7 +48,7 @@ export default async function HomePage() {
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/45"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-paper via-black/20 to-black/45"
         />
         <div
           aria-hidden
@@ -68,13 +68,13 @@ export default async function HomePage() {
           >
             <Link
               href="/urunler"
-              className="inline-flex items-center justify-center border border-white bg-white px-7 py-3.5 text-xs font-medium tracking-[0.2em] text-ink uppercase transition-colors duration-300 hover:bg-transparent hover:text-white"
+              className="inline-flex items-center justify-center border border-white/85 bg-white/95 px-7 py-3.5 text-xs font-medium tracking-[0.2em] text-ink uppercase transition-colors duration-300 hover:bg-transparent hover:text-white"
             >
               Halıları incele
             </Link>
             <Link
               href="/iletisim"
-              className="inline-flex items-center justify-center border border-white/60 px-7 py-3.5 text-xs font-medium tracking-[0.2em] text-white uppercase transition-colors duration-300 hover:border-white hover:bg-white/15"
+              className="inline-flex items-center justify-center border border-white/45 bg-white/[0.04] px-7 py-3.5 text-xs font-medium tracking-[0.2em] text-white uppercase backdrop-blur-xs transition-colors duration-300 hover:border-white hover:bg-white/15"
             >
               Mağazayı ziyaret et
             </Link>
@@ -85,7 +85,7 @@ export default async function HomePage() {
       <DemoBanner />
 
       {/* KATEGORİLER */}
-      <section className="mx-auto max-w-7xl px-5 pt-28 lg:px-8">
+      <section className="mx-auto max-w-7xl px-5 pt-24 lg:px-8">
         <Reveal>
           <p className="eyebrow">Koleksiyonlar</p>
           <h2 className="page-title mt-4">Kategoriye göre keşfedin</h2>
@@ -96,22 +96,22 @@ export default async function HomePage() {
               <Reveal delay={index * 80}>
                 <Link
                   href={`/kategori/${category.slug}`}
-                  className="group flex items-center gap-6 py-8 transition-all duration-500 hover:bg-sand/70 hover:pl-4 sm:gap-10"
+                  className="group flex items-center gap-6 py-8 transition-all duration-500 hover:bg-white/[0.03] hover:pl-4 sm:gap-10"
                 >
-                  <span className="w-10 font-serif text-lg text-stone-400 transition-colors duration-500 group-hover:text-brand-600">
+                  <span className="w-10 font-serif text-lg text-muted transition-colors duration-500 group-hover:text-brand-500">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="flex-1">
-                    <span className="block font-serif text-3xl text-ink sm:text-4xl">
+                    <span className="block font-serif text-3xl text-chalk transition-colors group-hover:text-white sm:text-4xl">
                       {category.name}
                     </span>
-                    <span className="mt-1.5 block text-sm text-stone-600">
+                    <span className="mt-1.5 block text-sm text-fog">
                       {category.description}
                     </span>
                   </span>
                   <ArrowUpRight
                     aria-hidden
-                    className="mr-2 size-8 text-stone-400 transition-all duration-500 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-brand-600"
+                    className="mr-2 size-8 text-muted transition-all duration-500 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-brand-500"
                   />
                 </Link>
               </Reveal>
@@ -129,7 +129,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/urunler"
-            className="link-u text-[11px] font-medium tracking-[0.2em] text-ink uppercase hover:text-brand-600"
+            className="link-u text-[11px] font-medium tracking-[0.2em] text-chalk uppercase hover:text-brand-500"
           >
             Tümünü gör ({totalCount})
           </Link>
@@ -149,11 +149,11 @@ export default async function HomePage() {
       </section>
 
       {/* NASIL ÇALIŞIR */}
-      <section className="mt-28 bg-ink text-white">
+      <section className="mt-28 border-y border-line bg-white/[0.025]">
         <div className="mx-auto max-w-7xl px-5 py-24 lg:px-8">
           <Reveal>
-            <p className="eyebrow !text-brand-100">Nasıl ilerler?</p>
-            <h2 className="mt-4 max-w-xl font-serif text-4xl leading-tight tracking-tight sm:text-5xl">
+            <p className="eyebrow">Nasıl ilerler?</p>
+            <h2 className="mt-4 max-w-xl font-serif text-4xl leading-tight tracking-tight text-chalk sm:text-5xl">
               Üç adımda halınıza ulaşın.
             </h2>
           </Reveal>
@@ -161,13 +161,13 @@ export default async function HomePage() {
             {STEPS.map((step, index) => (
               <li key={step.title}>
                 <Reveal delay={index * 150}>
-                  <span className="font-serif text-6xl text-white/20">
+                  <span className="font-serif text-6xl text-white/15">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <h3 className="mt-3 border-t border-white/20 pt-4 font-serif text-2xl">
+                  <h3 className="mt-3 border-t border-line pt-4 font-serif text-2xl text-chalk">
                     {step.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-white/70">{step.text}</p>
+                  <p className="mt-2 text-sm leading-6 text-fog">{step.text}</p>
                 </Reveal>
               </li>
             ))}
@@ -176,10 +176,10 @@ export default async function HomePage() {
       </section>
 
       {/* KAPANIŞ */}
-      <section className="mx-auto max-w-7xl px-5 pt-28 lg:px-8">
+      <section className="mx-auto max-w-7xl px-5 pt-24 lg:px-8">
         <Reveal>
-          <div className="flex flex-col items-start justify-between gap-8 border border-line bg-sand px-8 py-14 sm:px-14 md:flex-row md:items-center">
-            <h2 className="max-w-xl font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
+          <div className="flex flex-col items-start justify-between gap-8 border border-line bg-sand/60 px-8 py-14 backdrop-blur-xs sm:px-14 md:flex-row md:items-center">
+            <h2 className="max-w-xl font-serif text-3xl leading-tight tracking-tight text-chalk sm:text-4xl">
               Halıları yakından görmek ve fiyat almak için bize ulaşın.
             </h2>
             <Link href="/iletisim" className="btn-primary shrink-0">

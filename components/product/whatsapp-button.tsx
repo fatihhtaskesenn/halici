@@ -10,7 +10,7 @@ export function WhatsAppButton({ product }: { product: Product }) {
     return (
       <div
         role="status"
-        className="border border-amber-400 bg-amber-50 p-4 text-sm leading-6 text-amber-900"
+        className="border border-amber-400/35 bg-amber-950/35 p-4 text-sm leading-6 text-amber-200/90"
       >
         Mağaza WhatsApp numarası henüz tanımlanmadı. Bu ürün hakkında bilgi
         almak için lütfen mağazamızı arayın veya ziyaret edin.
@@ -23,7 +23,7 @@ export function WhatsAppButton({ product }: { product: Product }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex w-full items-center justify-center gap-2.5 bg-emerald-800 px-7 py-4 text-xs font-medium tracking-[0.18em] text-white uppercase transition-colors hover:bg-emerald-900 sm:w-auto"
+      className="inline-flex w-full items-center justify-center gap-2.5 border border-emerald-400/25 bg-emerald-700/90 px-7 py-4 text-xs font-medium tracking-[0.18em] text-white uppercase transition-colors hover:bg-emerald-600 sm:w-auto"
     >
       <MessageCircle aria-hidden className="size-5" />
       WhatsApp ile fiyat / bilgi sor

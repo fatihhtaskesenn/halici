@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Phone } from "lucide-react";
@@ -16,38 +16,57 @@ const NAV = [
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastYRef = useRef(0);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [pathname]);
+    lastYRef.current = window.scrollY;
+    setHidden(false);
 
-  const transparent = !scrolled;
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      const delta = Math.abs(currentY - lastYRef.current);
+      lastYRef.current = currentY;
+
+      if (currentY <= 20) {
+        if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+        setHidden(false);
+        return;
+      }
+
+      if (delta > 3) {
+        setHidden(true);
+        if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = setTimeout(() => {
+          setHidden(false);
+        }, 220);
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    };
+  }, [pathname]);
 
   const navLinkClass = (href: string) => {
     const active = pathname === href || pathname.startsWith(`${href}/`);
     return cn(
       "link-u text-[11px] font-medium uppercase tracking-[0.2em] transition-colors",
-      transparent
-        ? active
-          ? "text-white"
-          : "text-white/85 hover:text-white"
-        : active
-          ? "text-brand-600"
-          : "text-ink/80 hover:text-brand-600"
+      active ? "text-white" : "text-white/80 hover:text-white"
     );
   };
 
   return (
     <header
+      onFocusCapture={() => setHidden(false)}
       className={cn(
-        "fixed inset-x-0 top-0 z-40 transition-all duration-500",
-        transparent
-          ? "border-b border-white/10 bg-transparent"
-          : "border-b border-line bg-paper/95 shadow-xs backdrop-blur-md"
+        "fixed inset-x-0 top-0 z-40 border-b border-white/[0.08] bg-transparent backdrop-blur-[6px] transition-all duration-300 ease-out",
+        hidden
+          ? "pointer-events-none -translate-y-full opacity-0"
+          : "translate-y-0 opacity-100"
       )}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
@@ -56,7 +75,7 @@ export function SiteHeader() {
           aria-label={`${storeConfig.name} — Ana sayfa`}
           className="inline-flex items-center transition-opacity hover:opacity-85"
         >
-          <BrandLogo variant="header" inverted={transparent} />
+          <BrandLogo variant="header" inverted />
         </Link>
 
         <nav aria-label="Ana menü" className="hidden items-center gap-10 md:flex">
@@ -77,12 +96,7 @@ export function SiteHeader() {
           {storeConfig.phone && (
             <a
               href={`tel:${storeConfig.phone.replace(/\s/g, "")}`}
-              className={cn(
-                "inline-flex items-center gap-2 border-l pl-10 text-sm transition-colors",
-                transparent
-                  ? "border-white/25 text-white"
-                  : "border-line text-ink"
-              )}
+              className="inline-flex items-center gap-2 border-l border-white/20 pl-10 text-sm text-white/90 transition-colors hover:text-white"
             >
               <Phone aria-hidden className="size-4" />
               {storeConfig.phone}
@@ -93,22 +107,19 @@ export function SiteHeader() {
         <details className="relative md:hidden">
           <summary
             aria-label="Menüyü aç"
-            className={cn(
-              "flex cursor-pointer list-none items-center p-2 [&::-webkit-details-marker]:hidden",
-              transparent ? "text-white" : "text-ink"
-            )}
+            className="flex cursor-pointer list-none items-center p-2 text-white [&::-webkit-details-marker]:hidden"
           >
             <Menu aria-hidden className="size-6" />
           </summary>
           <nav
             aria-label="Mobil menü"
-            className="absolute right-0 mt-3 w-60 border border-white/15 bg-ink/95 py-2 text-white shadow-xl backdrop-blur-md"
+            className="absolute right-0 mt-3 w-60 border border-white/15 bg-paper/90 py-2 text-chalk shadow-xl backdrop-blur-lg"
           >
             {NAV.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="block px-5 py-3 text-xs font-medium tracking-[0.2em] text-white/90 uppercase hover:bg-white/10 hover:text-white"
+                className="block px-5 py-3 text-xs font-medium tracking-[0.2em] text-chalk/90 uppercase hover:bg-white/10 hover:text-white"
               >
                 {item.label}
               </Link>

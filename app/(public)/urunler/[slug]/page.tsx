@@ -80,7 +80,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               product.images.map((src, index) => (
                 <div
                   key={src}
-                  className="overflow-hidden border border-line bg-sand p-3 sm:p-5"
+                  className="overflow-hidden border border-line bg-sand/70 p-3 sm:p-5"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -100,7 +100,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             <p className="eyebrow">
               {product.widthCm} × {product.lengthCm} cm · {product.color}
             </p>
-            <h2 className="mt-3 font-serif text-3xl leading-tight text-ink">
+            <h2 className="mt-3 font-serif text-3xl leading-tight text-chalk">
               {product.name}
             </h2>
 
@@ -113,24 +113,24 @@ export default async function ProductPage({ params }: { params: Params }) {
               <StockLabel status={product.stockStatus} />
             </div>
 
-            <p className="mt-6 leading-7 text-stone-700">{product.description}</p>
+            <p className="mt-6 leading-7 text-fog">{product.description}</p>
 
             <dl className="mt-6 divide-y divide-line border-y border-line text-sm">
               {specs
                 .filter((row): row is [string, string] => Boolean(row[1]))
                 .map(([label, value]) => (
                   <div key={label} className="flex justify-between gap-4 py-3">
-                    <dt className="text-[11px] tracking-[0.16em] text-stone-600 uppercase">
+                    <dt className="text-[11px] tracking-[0.16em] text-muted uppercase">
                       {label}
                     </dt>
-                    <dd className="text-right font-medium text-ink">{value}</dd>
+                    <dd className="text-right font-medium text-chalk">{value}</dd>
                   </div>
                 ))}
             </dl>
 
             <div className="mt-8">
               <WhatsAppButton product={product} />
-              <p className="mt-4 text-xs leading-5 text-stone-500">
+              <p className="mt-4 text-xs leading-5 text-muted">
                 Butona tıkladığınızda WhatsApp, ürün bilgilerini içeren hazır bir
                 mesajla açılır. Mesaj sizin cihazınızdan siz gönderdiğinizde
                 iletilir.
@@ -144,14 +144,14 @@ export default async function ProductPage({ params }: { params: Params }) {
             <Reveal className="flex items-end justify-between gap-4">
               <div>
                 <p className="eyebrow">Beğenebilirsiniz</p>
-                <h2 className="mt-3 font-serif text-3xl tracking-tight text-ink sm:text-4xl">
+                <h2 className="mt-3 font-serif text-3xl tracking-tight text-chalk sm:text-4xl">
                   Benzer halılar
                 </h2>
               </div>
               {category && (
                 <Link
                   href={`/kategori/${category.slug}`}
-                  className="link-u text-[11px] font-medium tracking-[0.2em] text-ink uppercase hover:text-brand-600"
+                  className="link-u text-[11px] font-medium tracking-[0.2em] text-chalk uppercase hover:text-brand-500"
                 >
                   Kategorideki tümü
                 </Link>

@@ -58,7 +58,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/urunler"
-            className="border border-white/30 px-4 py-2 text-[11px] font-medium tracking-[0.2em] text-white/80 uppercase transition-colors hover:border-white hover:text-white"
+            className="border border-white/25 bg-white/[0.03] px-4 py-2 text-[11px] font-medium tracking-[0.2em] text-fog uppercase transition-colors hover:border-white/70 hover:text-white"
           >
             Tüm Halılar
           </Link>
@@ -71,8 +71,8 @@ export default async function CategoryPage({ params }: { params: Params }) {
                 className={cn(
                   "border px-4 py-2 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors",
                   active
-                    ? "border-white bg-white text-ink"
-                    : "border-white/30 text-white/80 hover:border-white hover:text-white"
+                    ? "border-chalk bg-chalk text-ink"
+                    : "border-white/25 bg-white/[0.03] text-fog hover:border-white/70 hover:text-white"
                 )}
               >
                 {cat.name}
@@ -83,12 +83,12 @@ export default async function CategoryPage({ params }: { params: Params }) {
       </PageHero>
 
       <div className="mx-auto max-w-7xl px-5 py-14 lg:px-8">
-        <p className="border-b border-line pb-4 text-[11px] tracking-[0.18em] text-stone-600 uppercase">
+        <p className="border-b border-line pb-4 text-[11px] tracking-[0.18em] text-muted uppercase">
           {products.length} ürün listeleniyor
         </p>
 
         {products.length === 0 ? (
-          <div className="mt-10 border border-line bg-sand/50 p-10 text-center text-stone-700">
+          <div className="mt-10 border border-line bg-sand/50 p-10 text-center text-fog">
             Bu kategoride şu an listelenen ürün yok.
           </div>
         ) : (

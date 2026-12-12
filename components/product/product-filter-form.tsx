@@ -9,9 +9,10 @@ interface Props {
 }
 
 const labelClass =
-  "mb-1.5 block text-[11px] font-medium tracking-[0.18em] text-stone-600 uppercase";
+  "mb-1.5 block text-[11px] font-medium tracking-[0.18em] text-muted uppercase";
 const fieldClass =
-  "w-full border-0 border-b border-ink/40 bg-transparent px-0 py-2 text-sm text-ink focus:border-brand-600 focus:outline-none";
+  "w-full border-0 border-b border-white/25 bg-transparent px-0 py-2 text-sm text-chalk placeholder:text-muted focus:border-brand-500 focus:outline-none";
+const optionClass = "bg-paper text-chalk";
 
 /** Sunucu tarafında çalışan GET formu: JavaScript gerektirmez, URL paylaşılabilir. */
 export function ProductFilterForm({ categories, colors, values }: Props) {
@@ -19,7 +20,7 @@ export function ProductFilterForm({ categories, colors, values }: Props) {
     <form
       method="get"
       action="/urunler"
-      className="grid gap-x-6 gap-y-5 border-y border-line py-6 sm:grid-cols-2 lg:grid-cols-5"
+      className="grid gap-x-6 gap-y-5 border-y border-line bg-white/[0.02] px-5 py-6 sm:grid-cols-2 lg:grid-cols-5"
     >
       <div className="lg:col-span-2">
         <label htmlFor="q" className={labelClass}>
@@ -38,10 +39,17 @@ export function ProductFilterForm({ categories, colors, values }: Props) {
         <label htmlFor="kategori" className={labelClass}>
           Kategori
         </label>
-        <select id="kategori" name="kategori" defaultValue={values.kategori ?? ""} className={fieldClass}>
-          <option value="">Tümü</option>
+        <select
+          id="kategori"
+          name="kategori"
+          defaultValue={values.kategori ?? ""}
+          className={fieldClass}
+        >
+          <option value="" className={optionClass}>
+            Tümü
+          </option>
           {categories.map((c) => (
-            <option key={c.slug} value={c.slug}>
+            <option key={c.slug} value={c.slug} className={optionClass}>
               {c.name}
             </option>
           ))}
@@ -51,10 +59,17 @@ export function ProductFilterForm({ categories, colors, values }: Props) {
         <label htmlFor="renk" className={labelClass}>
           Renk
         </label>
-        <select id="renk" name="renk" defaultValue={values.renk ?? ""} className={fieldClass}>
-          <option value="">Tümü</option>
+        <select
+          id="renk"
+          name="renk"
+          defaultValue={values.renk ?? ""}
+          className={fieldClass}
+        >
+          <option value="" className={optionClass}>
+            Tümü
+          </option>
           {colors.map((c) => (
-            <option key={c} value={c}>
+            <option key={c} value={c} className={optionClass}>
               {c}
             </option>
           ))}
@@ -64,10 +79,21 @@ export function ProductFilterForm({ categories, colors, values }: Props) {
         <label htmlFor="sirala" className={labelClass}>
           Sıralama
         </label>
-        <select id="sirala" name="sirala" defaultValue={values.sirala ?? ""} className={fieldClass}>
-          <option value="">Varsayılan</option>
-          <option value="fiyat-artan">Fiyat: düşükten yükseğe</option>
-          <option value="fiyat-azalan">Fiyat: yüksekten düşüğe</option>
+        <select
+          id="sirala"
+          name="sirala"
+          defaultValue={values.sirala ?? ""}
+          className={fieldClass}
+        >
+          <option value="" className={optionClass}>
+            Varsayılan
+          </option>
+          <option value="fiyat-artan" className={optionClass}>
+            Fiyat: düşükten yükseğe
+          </option>
+          <option value="fiyat-azalan" className={optionClass}>
+            Fiyat: yüksekten düşüğe
+          </option>
         </select>
       </div>
       <div className="flex items-center gap-5 sm:col-span-2 lg:col-span-5">
@@ -77,7 +103,7 @@ export function ProductFilterForm({ categories, colors, values }: Props) {
         </button>
         <Link
           href="/urunler"
-          className="text-[11px] font-medium tracking-[0.2em] text-stone-600 uppercase hover:text-brand-600"
+          className="text-[11px] font-medium tracking-[0.2em] text-fog uppercase hover:text-white"
         >
           Temizle
         </Link>

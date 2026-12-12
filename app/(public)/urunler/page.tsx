@@ -68,8 +68,8 @@ export default async function CatalogPage({
             className={cn(
               "border px-4 py-2 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors",
               !filters.kategori
-                ? "border-white bg-white text-ink"
-                : "border-white/30 text-white/80 hover:border-white hover:text-white"
+                ? "border-chalk bg-chalk text-ink"
+                : "border-white/25 bg-white/[0.03] text-fog hover:border-white/70 hover:text-white"
             )}
           >
             Tümü
@@ -83,8 +83,8 @@ export default async function CatalogPage({
                 className={cn(
                   "border px-4 py-2 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors",
                   active
-                    ? "border-white bg-white text-ink"
-                    : "border-white/30 text-white/80 hover:border-white hover:text-white"
+                    ? "border-chalk bg-chalk text-ink"
+                    : "border-white/25 bg-white/[0.03] text-fog hover:border-white/70 hover:text-white"
                 )}
               >
                 {cat.name}
@@ -103,7 +103,7 @@ export default async function CatalogPage({
 
         <div className="mt-8 flex items-center justify-between border-b border-line pb-4">
           <p
-            className="text-[11px] tracking-[0.18em] text-stone-600 uppercase"
+            className="text-[11px] tracking-[0.18em] text-muted uppercase"
             aria-live="polite"
           >
             {products.length} ürün listeleniyor
@@ -111,7 +111,7 @@ export default async function CatalogPage({
           {(filters.q || filters.kategori || filters.renk || filters.sirala) && (
             <Link
               href="/urunler"
-              className="link-u text-[11px] font-medium tracking-[0.18em] text-brand-600 uppercase"
+              className="link-u text-[11px] font-medium tracking-[0.18em] text-brand-500 uppercase"
             >
               Filtreleri sıfırla
             </Link>
@@ -120,10 +120,10 @@ export default async function CatalogPage({
 
         {products.length === 0 ? (
           <div className="mt-10 border border-line bg-sand/50 p-12 text-center">
-            <p className="font-serif text-2xl text-ink">
+            <p className="font-serif text-2xl text-chalk">
               Aradığınız kriterlere uygun halı bulunamadı.
             </p>
-            <p className="mt-2 text-sm text-stone-600">
+            <p className="mt-2 text-sm text-fog">
               Filtreleri temizleyerek tüm koleksiyonu yeniden görüntüleyebilirsiniz.
             </p>
             <div className="mt-6">
