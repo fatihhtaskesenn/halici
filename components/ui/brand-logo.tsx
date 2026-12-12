@@ -9,9 +9,9 @@ interface BrandLogoProps {
 }
 
 const SIZE_CLASS: Record<NonNullable<BrandLogoProps["variant"]>, string> = {
-  header: "h-10 w-auto sm:h-11",
-  footer: "h-12 w-auto",
-  inline: "h-16 w-auto",
+  header: "h-16 w-auto sm:h-[76px] lg:h-[84px]",
+  footer: "h-16 w-auto",
+  inline: "h-20 w-auto",
 };
 
 export function BrandLogo({

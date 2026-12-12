@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/layout/page-hero";
+import { CategoryIcon } from "@/components/product/category-icon";
 import { ProductCard } from "@/components/product/product-card";
 import { ProductFilterForm } from "@/components/product/product-filter-form";
 import { Reveal } from "@/components/ui/reveal";
@@ -81,12 +82,13 @@ export default async function CatalogPage({
                 key={cat.slug}
                 href={`/urunler?kategori=${encodeURIComponent(cat.slug)}`}
                 className={cn(
-                  "border px-4 py-2 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors",
+                  "inline-flex items-center gap-2 border px-4 py-2 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors",
                   active
                     ? "border-chalk bg-chalk text-ink"
                     : "border-white/25 bg-white/[0.03] text-fog hover:border-white/70 hover:text-white"
                 )}
               >
+                <CategoryIcon slug={cat.slug} className="size-3.5" />
                 {cat.name}
               </Link>
             );

@@ -72,7 +72,7 @@ export function SiteHeader() {
           : "translate-y-0 opacity-100"
       )}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 lg:px-8">
         <Link
           href="/"
           aria-label={`${storeConfig.name} — Ana sayfa`}

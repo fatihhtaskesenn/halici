@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { DemoBanner } from "@/components/layout/demo-banner";
+import { CategoryIcon } from "@/components/product/category-icon";
 import { ProductCard } from "@/components/product/product-card";
 import { Reveal } from "@/components/ui/reveal";
 import {
@@ -85,34 +86,43 @@ export default async function HomePage() {
       <DemoBanner />
 
       {/* KATEGORİLER */}
-      <section className="mx-auto max-w-7xl px-5 pt-24 lg:px-8">
-        <Reveal>
-          <p className="eyebrow">Koleksiyonlar</p>
-          <h2 className="page-title mt-4">Kategoriye göre keşfedin</h2>
+      <section className="mx-auto max-w-7xl px-5 pt-20 lg:px-8">
+        <Reveal className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <p className="eyebrow">Koleksiyonlar</p>
+            <h2 className="mt-3 font-serif text-2xl tracking-tight text-chalk sm:text-3xl">
+              Kategoriye göre keşfedin
+            </h2>
+          </div>
+          <p className="text-xs tracking-wide text-muted">
+            Aradığınız alana uygun halı seçkileri
+          </p>
         </Reveal>
-        <ul className="mt-12 border-t border-line">
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {categories.map((category, index) => (
-            <li key={category.slug} className="border-b border-line">
-              <Reveal delay={index * 80}>
+            <li key={category.slug}>
+              <Reveal delay={index * 70} className="h-full">
                 <Link
                   href={`/kategori/${category.slug}`}
-                  className="group flex items-center gap-6 py-8 transition-all duration-500 hover:bg-white/[0.03] hover:pl-4 sm:gap-10"
+                  className="group flex h-full flex-col justify-between border border-line bg-white/[0.02] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-500/45 hover:bg-white/[0.045] sm:p-6"
                 >
-                  <span className="w-10 font-serif text-lg text-muted transition-colors duration-500 group-hover:text-brand-500">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="flex-1">
-                    <span className="block font-serif text-3xl text-chalk transition-colors group-hover:text-white sm:text-4xl">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex size-10 items-center justify-center border border-white/10 bg-white/[0.03] text-brand-500 transition-colors duration-300 group-hover:border-brand-500/40 group-hover:text-brand-100">
+                      <CategoryIcon slug={category.slug} />
+                    </span>
+                    <ArrowUpRight
+                      aria-hidden
+                      className="size-4 text-muted transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-500"
+                    />
+                  </div>
+                  <div className="mt-6">
+                    <span className="block font-serif text-xl text-chalk transition-colors group-hover:text-white">
                       {category.name}
                     </span>
-                    <span className="mt-1.5 block text-sm text-fog">
+                    <span className="mt-1.5 block text-xs leading-5 text-fog">
                       {category.description}
                     </span>
-                  </span>
-                  <ArrowUpRight
-                    aria-hidden
-                    className="mr-2 size-8 text-muted transition-all duration-500 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-brand-500"
-                  />
+                  </div>
                 </Link>
               </Reveal>
             </li>

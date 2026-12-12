@@ -37,7 +37,7 @@ export function PageHero({
       <section
         className={cn(
           "relative w-full overflow-hidden bg-paper text-chalk",
-          compact ? "pt-28 pb-10 sm:pt-32 sm:pb-12" : "pt-36 pb-16 sm:pt-44 sm:pb-20"
+          compact ? "pt-32 pb-10 sm:pt-36 sm:pb-12" : "pt-36 pb-16 sm:pt-44 sm:pb-20"
         )}
       >
         {ambientVideo && (
