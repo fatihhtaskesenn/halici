@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageHero } from "@/components/layout/page-hero";
 import { ProductCard } from "@/components/product/product-card";
 import { Reveal } from "@/components/ui/reveal";
 import {
@@ -7,6 +9,7 @@ import {
   getCategoryBySlug,
   getProducts,
 } from "@/features/products/queries";
+import { cn } from "@/lib/utils";
 
 type Params = Promise<{ slug: string }>;
 
@@ -32,30 +35,72 @@ export async function generateMetadata({
 
 export default async function CategoryPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const category = await getCategoryBySlug(slug);
+  const [category, allCategories] = await Promise.all([
+    getCategoryBySlug(slug),
+    getCategories(),
+  ]);
   if (!category) notFound();
 
   const products = await getProducts({ kategori: category.slug });
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-14 lg:px-8">
-      <p className="eyebrow">Kategori</p>
-      <h1 className="page-title mt-3">{category.name}</h1>
-      <p className="mt-4 max-w-xl text-lg text-stone-700">{category.description}</p>
+    <>
+      <PageHero
+        eyebrow="Kategori Seçkisi"
+        title={category.name}
+        description={category.description}
+        breadcrumbs={[
+          { label: "Ana Sayfa", href: "/" },
+          { label: "Halılar", href: "/urunler" },
+          { label: category.name },
+        ]}
+      >
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/urunler"
+            className="border border-white/30 px-4 py-2 text-[11px] font-medium tracking-[0.2em] text-white/80 uppercase transition-colors hover:border-white hover:text-white"
+          >
+            Tüm Halılar
+          </Link>
+          {allCategories.map((cat) => {
+            const active = cat.slug === category.slug;
+            return (
+              <Link
+                key={cat.slug}
+                href={`/kategori/${cat.slug}`}
+                className={cn(
+                  "border px-4 py-2 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors",
+                  active
+                    ? "border-white bg-white text-ink"
+                    : "border-white/30 text-white/80 hover:border-white hover:text-white"
+                )}
+              >
+                {cat.name}
+              </Link>
+            );
+          })}
+        </div>
+      </PageHero>
 
-      {products.length === 0 ? (
-        <div className="mt-10 border border-line p-10 text-center text-stone-700">
-          Bu kategoride şu an listelenen ürün yok.
-        </div>
-      ) : (
-        <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 lg:grid-cols-4">
-          {products.map((product, index) => (
-            <Reveal key={product.id} delay={(index % 4) * 90}>
-              <ProductCard product={product} />
-            </Reveal>
-          ))}
-        </div>
-      )}
-    </div>
+      <div className="mx-auto max-w-7xl px-5 py-14 lg:px-8">
+        <p className="border-b border-line pb-4 text-[11px] tracking-[0.18em] text-stone-600 uppercase">
+          {products.length} ürün listeleniyor
+        </p>
+
+        {products.length === 0 ? (
+          <div className="mt-10 border border-line bg-sand/50 p-10 text-center text-stone-700">
+            Bu kategoride şu an listelenen ürün yok.
+          </div>
+        ) : (
+          <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-14 md:grid-cols-3 lg:grid-cols-4">
+            {products.map((product, index) => (
+              <Reveal key={product.id} delay={(index % 4) * 90}>
+                <ProductCard product={product} />
+              </Reveal>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
   );
 }

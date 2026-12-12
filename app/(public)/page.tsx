@@ -82,7 +82,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <DemoBanner inline />
+      <DemoBanner />
 
       {/* KATEGORİLER */}
       <section className="mx-auto max-w-7xl px-5 pt-28 lg:px-8">

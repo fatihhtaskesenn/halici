@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { PageHero } from "@/components/layout/page-hero";
 import { ProductCard } from "@/components/product/product-card";
-import { Reveal } from "@/components/ui/reveal";
 import { ProductFilterForm } from "@/components/product/product-filter-form";
+import { Reveal } from "@/components/ui/reveal";
 import {
   getAvailableColors,
   getCategories,
   getProducts,
 } from "@/features/products/queries";
+import { cn } from "@/lib/utils";
 import type { ProductFilters, ProductSort } from "@/types/product";
 
 export const metadata: Metadata = {
@@ -45,32 +48,100 @@ export default async function CatalogPage({
     getAvailableColors(),
   ]);
 
+  const activeCategory = categories.find((c) => c.slug === filters.kategori);
+
   return (
-    <div className="mx-auto max-w-7xl px-5 py-14 lg:px-8">
-      <p className="eyebrow">Koleksiyon</p>
-      <h1 className="page-title mt-3">Halı kataloğu</h1>
-      <div className="mt-10">
-        <ProductFilterForm categories={categories} colors={colors} values={filters} />
+    <>
+      <PageHero
+        eyebrow="Koleksiyon"
+        title={activeCategory ? activeCategory.name : "Halı Kataloğu"}
+        description={
+          activeCategory
+            ? activeCategory.description
+            : "Yaşam alanlarınıza doku ve karakter katan tüm halı seçkimizi kategori, renk ve fiyata göre keşfedin."
+        }
+        breadcrumbs={[{ label: "Ana Sayfa", href: "/" }, { label: "Halılar" }]}
+      >
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/urunler"
+            className={cn(
+              "border px-4 py-2 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors",
+              !filters.kategori
+                ? "border-white bg-white text-ink"
+                : "border-white/30 text-white/80 hover:border-white hover:text-white"
+            )}
+          >
+            Tümü
+          </Link>
+          {categories.map((cat) => {
+            const active = filters.kategori === cat.slug;
+            return (
+              <Link
+                key={cat.slug}
+                href={`/urunler?kategori=${encodeURIComponent(cat.slug)}`}
+                className={cn(
+                  "border px-4 py-2 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors",
+                  active
+                    ? "border-white bg-white text-ink"
+                    : "border-white/30 text-white/80 hover:border-white hover:text-white"
+                )}
+              >
+                {cat.name}
+              </Link>
+            );
+          })}
+        </div>
+      </PageHero>
+
+      <div className="mx-auto max-w-7xl px-5 py-14 lg:px-8">
+        <ProductFilterForm
+          categories={categories}
+          colors={colors}
+          values={filters}
+        />
+
+        <div className="mt-8 flex items-center justify-between border-b border-line pb-4">
+          <p
+            className="text-[11px] tracking-[0.18em] text-stone-600 uppercase"
+            aria-live="polite"
+          >
+            {products.length} ürün listeleniyor
+          </p>
+          {(filters.q || filters.kategori || filters.renk || filters.sirala) && (
+            <Link
+              href="/urunler"
+              className="link-u text-[11px] font-medium tracking-[0.18em] text-brand-600 uppercase"
+            >
+              Filtreleri sıfırla
+            </Link>
+          )}
+        </div>
+
+        {products.length === 0 ? (
+          <div className="mt-10 border border-line bg-sand/50 p-12 text-center">
+            <p className="font-serif text-2xl text-ink">
+              Aradığınız kriterlere uygun halı bulunamadı.
+            </p>
+            <p className="mt-2 text-sm text-stone-600">
+              Filtreleri temizleyerek tüm koleksiyonu yeniden görüntüleyebilirsiniz.
+            </p>
+            <div className="mt-6">
+              <Link href="/urunler" className="btn-primary">
+                Tüm halıları göster
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-14 md:grid-cols-3 lg:grid-cols-4">
+            {products.map((product, index) => (
+              <Reveal key={product.id} delay={(index % 4) * 90}>
+                <ProductCard product={product} />
+              </Reveal>
+            ))}
+          </div>
+        )}
       </div>
-
-      <p className="mt-8 text-[11px] tracking-[0.18em] text-stone-600 uppercase" aria-live="polite">
-        {products.length} ürün listeleniyor
-      </p>
-
-      {products.length === 0 ? (
-        <div className="mt-6 border border-line p-10 text-center text-stone-700">
-          Aradığınız kriterlere uygun ürün bulunamadı. Filtreleri değiştirip
-          tekrar deneyebilirsiniz.
-        </div>
-      ) : (
-        <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 lg:grid-cols-4">
-          {products.map((product, index) => (
-            <Reveal key={product.id} delay={(index % 4) * 90}>
-              <ProductCard product={product} />
-            </Reveal>
-          ))}
-        </div>
-      )}
-    </div>
+    </>
   );
 }

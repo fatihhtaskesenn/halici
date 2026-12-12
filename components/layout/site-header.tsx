@@ -16,7 +16,6 @@ const NAV = [
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -24,25 +23,31 @@ export function SiteHeader() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [pathname]);
 
-  const transparent = isHome && !scrolled;
+  const transparent = !scrolled;
 
-  const navLinkClass = cn(
-    "link-u text-[11px] font-medium uppercase tracking-[0.2em] transition-colors",
-    transparent
-      ? "text-white/90 hover:text-white"
-      : "text-ink/80 hover:text-brand-600"
-  );
+  const navLinkClass = (href: string) => {
+    const active = pathname === href || pathname.startsWith(`${href}/`);
+    return cn(
+      "link-u text-[11px] font-medium uppercase tracking-[0.2em] transition-colors",
+      transparent
+        ? active
+          ? "text-white"
+          : "text-white/85 hover:text-white"
+        : active
+          ? "text-brand-600"
+          : "text-ink/80 hover:text-brand-600"
+    );
+  };
 
   return (
     <header
       className={cn(
-        "z-40 transition-colors duration-300",
-        isHome ? "fixed inset-x-0 top-0" : "sticky top-0",
+        "fixed inset-x-0 top-0 z-40 transition-all duration-500",
         transparent
-          ? "border-b border-transparent bg-transparent"
-          : "border-b border-line bg-paper/95 backdrop-blur-md"
+          ? "border-b border-white/10 bg-transparent"
+          : "border-b border-line bg-paper/95 shadow-xs backdrop-blur-md"
       )}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
@@ -55,11 +60,20 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Ana menü" className="hidden items-center gap-10 md:flex">
-          {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className={navLinkClass}>
-              {item.label}
-            </Link>
-          ))}
+          {NAV.map((item) => {
+            const active =
+              pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={navLinkClass(item.href)}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
           {storeConfig.phone && (
             <a
               href={`tel:${storeConfig.phone.replace(/\s/g, "")}`}
@@ -88,13 +102,13 @@ export function SiteHeader() {
           </summary>
           <nav
             aria-label="Mobil menü"
-            className="absolute right-0 mt-3 w-60 border border-line bg-paper py-2 shadow-lg"
+            className="absolute right-0 mt-3 w-60 border border-white/15 bg-ink/95 py-2 text-white shadow-xl backdrop-blur-md"
           >
             {NAV.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="block px-5 py-3 text-xs font-medium uppercase tracking-[0.2em] text-ink hover:bg-sand"
+                className="block px-5 py-3 text-xs font-medium tracking-[0.2em] text-white/90 uppercase hover:bg-white/10 hover:text-white"
               >
                 {item.label}
               </Link>

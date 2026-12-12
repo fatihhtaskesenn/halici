@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { PageHero } from "@/components/layout/page-hero";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { Reveal } from "@/components/ui/reveal";
 import { storeConfig } from "@/lib/store-config";
 
 export const metadata: Metadata = {
@@ -8,26 +11,120 @@ export const metadata: Metadata = {
   alternates: { canonical: "/magazamiz" },
 };
 
+const PILLARS = [
+  {
+    title: "Seçilmiş Dokular",
+    text: "Klasik madalyon desenlerden modern dokumalara ve kilimlere uzanan halı seçkisini bir arada sunuyoruz.",
+  },
+  {
+    title: "Ölçü ve Renk Rehberliği",
+    text: "Odanızın ölçüsüne, ışığına ve mobilyalarınıza uygun halıyı seçmeniz için mağazamızda ve WhatsApp üzerinden bilgi veriyoruz.",
+  },
+  {
+    title: "Mağazada Yakından İnceleme",
+    text: "Vitrinde beğendiğiniz halıların gerçek dokusunu ve renk tonunu fiziksel mağazamızda yakından görebilirsiniz.",
+  },
+];
+
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-3xl px-5 py-14 lg:px-8">
-      <p className="eyebrow">Hakkımızda</p>
-      <div className="mt-5">
-        <BrandLogo variant="inline" />
-      </div>
-      <h1 className="page-title mt-5">Mağazamız</h1>
-      <div className="mt-6 space-y-4 leading-7 text-stone-700">
-        <p>
-          {storeConfig.name} olarak halı seçiminde size yardımcı oluyoruz.
-          Ürünlerimizi mağazamızda görebilir, ölçü, renk ve desen konusunda
-          bizden bilgi alabilirsiniz.
-        </p>
-        <p className="border border-amber-400 bg-amber-50 p-4 text-sm text-amber-900">
-          Bu sayfanın içeriği geçicidir. Mağaza hikâyesi, deneyim ve ürün
-          yelpazesi gibi gerçek bilgiler mağaza sahibinden alınarak
-          tamamlanacaktır.
-        </p>
-      </div>
-    </div>
+    <>
+      <PageHero
+        eyebrow="Hakkımızda"
+        title="Mağazamız ve Yaklaşımımız"
+        description={`${storeConfig.name} olarak yaşam alanlarınıza karakter katan halıları özenle seçiyor, doğru halıya ulaşmanız için size eşlik ediyoruz.`}
+        breadcrumbs={[{ label: "Ana Sayfa", href: "/" }, { label: "Mağazamız" }]}
+      />
+
+      <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          <Reveal className="lg:col-span-5">
+            <BrandLogo variant="inline" />
+            <h2 className="mt-6 font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
+              Halıyı yalnızca fotoğraftan değil, dokusuyla tanıyın.
+            </h2>
+            <p className="mt-5 leading-7 text-stone-700">
+              {storeConfig.name} dijital vitrininde güncel koleksiyonumuzu,
+              ölçüleri ve fiyatları şeffaf biçimde inceleyebilir; beğendiğiniz
+              model hakkında tek dokunuşla WhatsApp üzerinden bilgi sorabilir
+              veya mağazamızı ziyaret edebilirsiniz.
+            </p>
+            <p className="mt-6 border border-amber-400 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+              Bu sayfanın kurumsal tanıtım metni geçicidir. Mağaza kuruluş
+              hikâyesi ve detaylı bilgiler mağaza ayarlarından güncellenecektir.
+            </p>
+          </Reveal>
+
+          <Reveal delay={150} className="relative lg:col-span-7">
+            <div
+              aria-hidden
+              className="absolute -top-3 -right-3 hidden h-full w-full border border-brand-600/50 sm:block"
+            />
+            <div className="relative aspect-video overflow-hidden border border-line bg-white shadow-sm">
+              <video
+                src={storeConfig.introVideoUrl}
+                poster={storeConfig.logoSquareUrl}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label={`${storeConfig.name} marka videosu`}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="bg-ink text-white">
+        <div className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
+          <Reveal>
+            <p className="eyebrow !text-brand-100">Yaklaşımımız</p>
+            <h2 className="mt-4 max-w-xl font-serif text-3xl leading-tight tracking-tight sm:text-4xl">
+              Neye önem veriyoruz?
+            </h2>
+          </Reveal>
+          <ol className="mt-12 grid gap-10 md:grid-cols-3">
+            {PILLARS.map((item, index) => (
+              <li key={item.title}>
+                <Reveal delay={index * 130}>
+                  <span className="font-serif text-5xl text-white/20">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="mt-3 border-t border-white/20 pt-4 font-serif text-2xl">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-white/70">
+                    {item.text}
+                  </p>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 pt-20 lg:px-8">
+        <Reveal>
+          <div className="flex flex-col items-start justify-between gap-8 border border-line bg-sand px-8 py-14 sm:px-14 md:flex-row md:items-center">
+            <div>
+              <p className="eyebrow">Koleksiyon</p>
+              <h2 className="mt-3 max-w-xl font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
+                Mağazamızdaki halı modellerini şimdi keşfedin.
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/urunler" className="btn-primary">
+                Halıları incele
+              </Link>
+              <Link href="/iletisim" className="btn-outline">
+                İletişim
+              </Link>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+    </>
   );
 }
