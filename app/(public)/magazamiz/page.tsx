@@ -59,13 +59,16 @@ export default function AboutPage() {
       )}
 
       <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-24">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-          <Reveal className="lg:col-span-5">
+        <Reveal className="grid items-start gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-6">
             <BrandLogo variant="inline" inverted />
             <h2 className="mt-6 font-serif text-3xl leading-tight tracking-tight text-chalk sm:text-4xl">
               Halıyı yalnızca fotoğraftan değil, dokusuyla tanıyın.
             </h2>
-            <p className="mt-5 leading-7 text-fog">
+          </div>
+
+          <div className="lg:col-span-6 lg:pt-4">
+            <p className="leading-7 text-fog">
               {storeConfig.name} dijital vitrininde güncel koleksiyonumuzu,
               ölçüleri ve fiyatları şeffaf biçimde inceleyebilir; beğendiğiniz
               model hakkında tek dokunuşla WhatsApp üzerinden bilgi sorabilir
@@ -75,28 +78,8 @@ export default function AboutPage() {
               Bu sayfanın kurumsal tanıtım metni geçicidir. Mağaza kuruluş
               hikâyesi ve detaylı bilgiler mağaza ayarlarından güncellenecektir.
             </p>
-          </Reveal>
-
-          <Reveal delay={150} className="relative lg:col-span-7">
-            <div
-              aria-hidden
-              className="absolute -top-3 -right-3 hidden h-full w-full border border-brand-500/40 sm:block"
-            />
-            <div className="relative aspect-video overflow-hidden border border-line bg-sand/80 shadow-lg">
-              <video
-                src={storeConfig.introVideoUrl}
-                poster={storeConfig.logoSquareUrl}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                aria-label={`${storeConfig.name} marka videosu`}
-                className="h-full w-full object-cover opacity-95"
-              />
-            </div>
-          </Reveal>
-        </div>
+          </div>
+        </Reveal>
       </section>
 
       <section className="border-y border-line bg-white/[0.025]">
