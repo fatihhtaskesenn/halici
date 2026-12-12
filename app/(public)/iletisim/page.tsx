@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Clock, ExternalLink, MapPin, MessageCircle, Phone } from "lucide-react";
 import { PageHero } from "@/components/layout/page-hero";
 import { Reveal } from "@/components/ui/reveal";
 import { storeConfig } from "@/lib/store-config";
-import { buildGeneralWhatsAppUrl } from "@/lib/whatsapp";
+import {
+  buildCallableTelHref,
+  buildGeneralWhatsAppUrl,
+} from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "İletişim ve Konum",
@@ -14,11 +17,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   const whatsapp = buildGeneralWhatsAppUrl(storeConfig.whatsappNumber);
-  const hasAnything =
-    Boolean(storeConfig.address) ||
-    Boolean(storeConfig.phone) ||
-    Boolean(whatsapp) ||
-    storeConfig.workingHours.length > 0;
+  const telHref = buildCallableTelHref(storeConfig.phone);
 
   return (
     <>
@@ -30,12 +29,14 @@ export default function ContactPage() {
       />
 
       <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
-        {!hasAnything && (
-          <Reveal className="mb-12 border border-amber-400/35 bg-amber-950/35 p-6 text-sm leading-6 text-amber-200/90">
-            <strong className="text-amber-100">Bilgilendirme:</strong> Mağaza
-            açık adresi, telefon numarası, WhatsApp hattı ve çalışma saatleri
-            henüz sisteme girilmedi. Yönetim panelinden mağaza ayarları
-            kaydedildiğinde bu alanlar otomatik olarak güncellenecektir.
+        {storeConfig.isDemo && (
+          <Reveal className="mb-12 border border-amber-400/35 bg-amber-950/35 p-5 text-sm leading-6 text-amber-200/90">
+            <strong className="text-amber-100">Geçici Örnek Bilgiler:</strong>{" "}
+            Harita konumu şimdilik <strong>Gaziantep</strong> olarak işaretlenmiş,
+            telefon alanı ise bilerek geçersiz örnek numara (
+            <code className="font-mono text-amber-100">{storeConfig.phone}</code>
+            ) olarak ayarlanmıştır. Yönetim panelinden gerçek bilgiler
+            kaydedildiğinde otomatik güncellenecektir.
           </Reveal>
         )}
 
@@ -60,9 +61,10 @@ export default function ContactPage() {
                     href={storeConfig.mapUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="link-u mt-5 inline-block text-xs font-medium tracking-[0.18em] text-brand-500 uppercase"
+                    className="link-u mt-5 inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.18em] text-brand-500 uppercase"
                   >
-                    Haritada aç
+                    Google Haritalar&apos;da aç
+                    <ExternalLink aria-hidden className="size-3.5" />
                   </a>
                 )}
               </>
@@ -87,35 +89,42 @@ export default function ContactPage() {
             <h2 className="mt-4 font-serif text-2xl text-chalk">
               Telefon & WhatsApp
             </h2>
-            {storeConfig.phone || whatsapp ? (
-              <div className="mt-6 flex flex-col gap-3">
-                {storeConfig.phone && (
-                  <a
-                    href={`tel:${storeConfig.phone.replace(/\s/g, "")}`}
-                    className="btn-primary"
-                  >
-                    <Phone aria-hidden className="size-4" />
+
+            <div className="mt-6 flex flex-col gap-3">
+              {storeConfig.phone && telHref ? (
+                <a href={telHref} className="btn-primary">
+                  <Phone aria-hidden className="size-4" />
+                  {storeConfig.phone}
+                </a>
+              ) : storeConfig.phone ? (
+                <div className="flex items-center justify-between border border-white/15 bg-white/[0.03] px-4 py-3 text-sm text-chalk">
+                  <span className="inline-flex items-center gap-2 font-mono">
+                    <Phone aria-hidden className="size-4 text-brand-500" />
                     {storeConfig.phone}
-                  </a>
-                )}
-                {whatsapp && (
-                  <a
-                    href={whatsapp}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 border border-emerald-400/25 bg-emerald-700/90 px-6 py-3.5 text-xs font-medium tracking-[0.18em] text-white uppercase transition-colors hover:bg-emerald-600"
-                  >
-                    <MessageCircle aria-hidden className="size-4" />
-                    WhatsApp ile yazın
-                  </a>
-                )}
-              </div>
-            ) : (
-              <p className="mt-3 text-sm leading-6 text-fog">
-                Telefon ve WhatsApp numarası tanımlandığında tek dokunuşla arama
-                ve mesajlaşma butonları burada aktif olacaktır.
-              </p>
-            )}
+                  </span>
+                  <span className="text-[10px] tracking-[0.16em] text-amber-300/90 uppercase">
+                    Örnek numara
+                  </span>
+                </div>
+              ) : null}
+
+              {whatsapp ? (
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 border border-emerald-400/25 bg-emerald-700/90 px-6 py-3.5 text-xs font-medium tracking-[0.18em] text-white uppercase transition-colors hover:bg-emerald-600"
+                >
+                  <MessageCircle aria-hidden className="size-4" />
+                  WhatsApp ile yazın
+                </a>
+              ) : (
+                <p className="text-xs leading-5 text-muted">
+                  Geçerli mağaza WhatsApp numarası tanımlandığında doğrudan
+                  mesajlaşma butonu aktif olacaktır.
+                </p>
+              )}
+            </div>
           </Reveal>
 
           <Reveal delay={220} className="border border-line bg-sand/55 p-8">
@@ -145,6 +154,40 @@ export default function ContactPage() {
             )}
           </Reveal>
         </div>
+
+        {/* HARİTA BÖLÜMÜ (GAZİANTEP) */}
+        {storeConfig.mapEmbedUrl && (
+          <Reveal className="mt-14">
+            <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+              <div>
+                <p className="eyebrow">Harita</p>
+                <h2 className="mt-2 font-serif text-2xl text-chalk sm:text-3xl">
+                  Mağaza Konumu — Gaziantep
+                </h2>
+              </div>
+              {storeConfig.mapUrl && (
+                <a
+                  href={storeConfig.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-u inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.18em] text-chalk uppercase hover:text-brand-500"
+                >
+                  Büyük haritada görüntüle
+                  <ExternalLink aria-hidden className="size-3.5" />
+                </a>
+              )}
+            </div>
+            <div className="overflow-hidden border border-line bg-sand/60">
+              <iframe
+                src={storeConfig.mapEmbedUrl}
+                title="Halıcı mağaza konumu — Gaziantep"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="h-[380px] w-full border-0 contrast-[0.95] grayscale-[0.2] sm:h-[440px]"
+              />
+            </div>
+          </Reveal>
+        )}
 
         <Reveal className="mt-16 flex flex-col items-start justify-between gap-6 border border-line bg-white/[0.025] p-8 sm:flex-row sm:items-center sm:p-12">
           <div>

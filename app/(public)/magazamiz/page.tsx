@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/layout/page-hero";
+import { StoreGallerySlider } from "@/components/store/store-gallery-slider";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { Reveal } from "@/components/ui/reveal";
 import { storeConfig } from "@/lib/store-config";
 
 export const metadata: Metadata = {
   title: "Mağazamız",
-  description: `${storeConfig.name} hakkında bilgi.`,
+  description: `${storeConfig.name} hakkında bilgi ve mağaza görselleri.`,
   alternates: { canonical: "/magazamiz" },
 };
 
@@ -36,7 +37,28 @@ export default function AboutPage() {
         breadcrumbs={[{ label: "Ana Sayfa", href: "/" }, { label: "Mağazamız" }]}
       />
 
-      <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
+      {/* MAĞAZA GÖRSELLERİ SLAYT ALANI */}
+      {storeConfig.storeGallery.length > 0 && (
+        <section className="mx-auto max-w-7xl px-5 pt-16 lg:px-8 lg:pt-20">
+          <Reveal className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="eyebrow">Showroom</p>
+              <h2 className="mt-3 font-serif text-3xl tracking-tight text-chalk sm:text-4xl">
+                Mağazamızdan Kareler
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-6 text-fog">
+              Geniş sergi alanımızda farklı koleksiyonları, askı ünitelerimizi ve
+              dokuları gün ışığında yakından inceleyebilirsiniz.
+            </p>
+          </Reveal>
+          <Reveal delay={120}>
+            <StoreGallerySlider items={storeConfig.storeGallery} />
+          </Reveal>
+        </section>
+      )}
+
+      <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-24">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-5">
             <BrandLogo variant="inline" inverted />

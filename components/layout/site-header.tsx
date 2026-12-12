@@ -7,6 +7,7 @@ import { Menu, Phone } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { storeConfig } from "@/lib/store-config";
 import { cn } from "@/lib/utils";
+import { buildCallableTelHref } from "@/lib/whatsapp";
 
 const NAV = [
   { href: "/urunler", label: "Halılar" },
@@ -59,6 +60,8 @@ export function SiteHeader() {
     );
   };
 
+  const telHref = buildCallableTelHref(storeConfig.phone);
+
   return (
     <header
       onFocusCapture={() => setHidden(false)}
@@ -93,15 +96,24 @@ export function SiteHeader() {
               </Link>
             );
           })}
-          {storeConfig.phone && (
-            <a
-              href={`tel:${storeConfig.phone.replace(/\s/g, "")}`}
-              className="inline-flex items-center gap-2 border-l border-white/20 pl-10 text-sm text-white/90 transition-colors hover:text-white"
-            >
-              <Phone aria-hidden className="size-4" />
-              {storeConfig.phone}
-            </a>
-          )}
+          {storeConfig.phone &&
+            (telHref ? (
+              <a
+                href={telHref}
+                className="inline-flex items-center gap-2 border-l border-white/20 pl-10 text-sm text-white/90 transition-colors hover:text-white"
+              >
+                <Phone aria-hidden className="size-4" />
+                {storeConfig.phone}
+              </a>
+            ) : (
+              <span
+                title="Geçici örnek numara"
+                className="inline-flex items-center gap-2 border-l border-white/20 pl-10 text-sm text-white/75"
+              >
+                <Phone aria-hidden className="size-4" />
+                {storeConfig.phone}
+              </span>
+            ))}
         </nav>
 
         <details className="relative md:hidden">

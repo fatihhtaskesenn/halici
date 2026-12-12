@@ -2,9 +2,19 @@ import { formatCurrencyFromKurus } from "@/lib/format";
 import type { Product } from "@/types/product";
 
 /**
- * Telefon numarasını wa.me için uluslararası rakam biçimine çevirir.
- * Geçersizse null döner (bozuk bağlantı üretilmez).
- * Türkiye varsayımı: 05xx..., 5xx... veya +90 5xx... biçimleri desteklenir.
+ * Yer tutucu (ör. 000 alan kodu veya tamamı sıfır abone numarası) olup olmadığını denetler.
+ */
+function isPlaceholderDigits(internationalDigits: string): boolean {
+  // Türkiye (+90) numaralarında alan kodu 0 ile başlayamaz (ör. 90 000 ...)
+  if (internationalDigits.startsWith("900")) return true;
+  // Son 7 hanesi tamamen sıfır olan örnek/geçersiz numaraları reddet
+  if (/0{7,}$/.test(internationalDigits)) return true;
+  return false;
+}
+
+/**
+ * Telefon numarasını uluslararası rakam biçimine çevirir.
+ * Eksik, geçersiz veya yer tutucu (ör. +90 (000) 000 00 00) ise null döner.
  */
 export function normalizeWhatsAppNumber(raw: string): string | null {
   const digits = raw.replace(/\D/g, "");
@@ -19,7 +29,25 @@ export function normalizeWhatsAppNumber(raw: string): string | null {
     normalized = `90${digits}`;
   }
 
-  return normalized.length >= 11 && normalized.length <= 15 ? normalized : null;
+  if (normalized.length < 11 || normalized.length > 15) {
+    return null;
+  }
+
+  if (isPlaceholderDigits(normalized)) {
+    return null;
+  }
+
+  return normalized;
+}
+
+/**
+ * Gerçek ve aranabilir bir telefon numarasıysa `tel:+...` bağlantısı döner;
+ * geçersiz/yer tutucu numara ise bozuk bağlantı üretmemek için `null` döner.
+ */
+export function buildCallableTelHref(raw: string): string | null {
+  const normalized = normalizeWhatsAppNumber(raw);
+  if (!normalized) return null;
+  return `tel:+${normalized}`;
 }
 
 export function buildProductWhatsAppMessage(product: Product): string {
