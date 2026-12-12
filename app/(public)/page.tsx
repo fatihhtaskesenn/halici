@@ -6,6 +6,7 @@ import { RugPlaceholder } from "@/components/ui/rug-placeholder";
 import {
   getCategories,
   getFeaturedProducts,
+  getTotalProductCount,
 } from "@/features/products/queries";
 import { storeConfig } from "@/lib/store-config";
 
@@ -25,12 +26,17 @@ const STEPS = [
 ];
 
 export default async function HomePage() {
-  const [featured, categories] = await Promise.all([
-    getFeaturedProducts(4),
+  const [featured, categories, totalCount] = await Promise.all([
+    getFeaturedProducts(8),
     getCategories(),
+    getTotalProductCount(),
   ]);
-  const heroTone = featured[0]?.tone ?? "#7a2e2e";
-  const accentTone = featured[4]?.tone ?? featured[1]?.tone ?? "#4a7a9b";
+  const heroProduct = featured[0];
+  const accentProduct = featured[1];
+  const heroImage = heroProduct?.images[0];
+  const accentImage = accentProduct?.images[0];
+  const heroTone = heroProduct?.tone ?? "#7a2e2e";
+  const accentTone = accentProduct?.tone ?? "#4a7a9b";
 
   return (
     <>
@@ -76,14 +82,34 @@ export default async function HomePage() {
               aria-hidden
               className="absolute -top-4 -right-4 hidden h-full w-full border border-brand-600/60 sm:block"
             />
-            <div className="mask-in relative" style={{ "--d": 500 } as React.CSSProperties}>
-              <RugPlaceholder tone={heroTone} ratio="aspect-[4/5]" />
+            <div className="mask-in relative overflow-hidden bg-sand" style={{ "--d": 500 } as React.CSSProperties}>
+              {heroImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={heroImage}
+                  alt={heroProduct?.name ?? "Öne çıkan halı"}
+                  loading="eager"
+                  className="aspect-[4/5] w-full object-cover"
+                />
+              ) : (
+                <RugPlaceholder tone={heroTone} ratio="aspect-[4/5]" />
+              )}
             </div>
             <div
-              className="rise absolute -bottom-6 -left-4 hidden w-40 border-4 border-paper sm:block lg:-left-10 lg:w-48"
+              className="rise absolute -bottom-6 -left-4 hidden w-40 overflow-hidden border-4 border-paper bg-sand shadow-md sm:block lg:-left-10 lg:w-48"
               style={{ "--d": 900 } as React.CSSProperties}
             >
-              <RugPlaceholder tone={accentTone} label="Demo" ratio="aspect-square" />
+              {accentImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={accentImage}
+                  alt={accentProduct?.name ?? "Koleksiyon detayı"}
+                  loading="eager"
+                  className="aspect-square w-full object-cover"
+                />
+              ) : (
+                <RugPlaceholder tone={accentTone} label="Demo" ratio="aspect-square" />
+              )}
             </div>
           </div>
         </div>
@@ -136,16 +162,21 @@ export default async function HomePage() {
             href="/urunler"
             className="link-u text-[11px] font-medium tracking-[0.2em] text-ink uppercase hover:text-brand-600"
           >
-            Tümünü gör
+            Tümünü gör ({totalCount})
           </Link>
         </Reveal>
         <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-14 lg:grid-cols-4">
           {featured.map((product, index) => (
-            <Reveal key={product.id} delay={index * 110}>
+            <Reveal key={product.id} delay={(index % 4) * 90}>
               <ProductCard product={product} />
             </Reveal>
           ))}
         </div>
+        <Reveal className="mt-14 flex justify-center">
+          <Link href="/urunler" className="btn-outline">
+            Tüm {totalCount} halıyı incele
+          </Link>
+        </Reveal>
       </section>
 
       {/* NASIL ÇALIŞIR */}

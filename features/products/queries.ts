@@ -67,8 +67,12 @@ export async function getProductBySlug(
   return demoProducts.find((product) => product.slug === slug);
 }
 
-export async function getFeaturedProducts(limit = 4): Promise<Product[]> {
+export async function getFeaturedProducts(limit = 8): Promise<Product[]> {
   return demoProducts.slice(0, limit);
+}
+
+export async function getTotalProductCount(): Promise<number> {
+  return demoProducts.length;
 }
 
 export async function getAvailableColors(): Promise<string[]> {
