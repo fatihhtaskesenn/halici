@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { buildCallableTelHref } from "@/lib/whatsapp";
 
 const NAV = [
+  { href: "/", label: "Ana Sayfa" },
   { href: "/urunler", label: "Halılar" },
   { href: "/magazamiz", label: "Mağazamız" },
   { href: "/iletisim", label: "İletişim" },
@@ -52,13 +53,16 @@ export function SiteHeader() {
     };
   }, [pathname]);
 
-  const navLinkClass = (href: string) => {
-    const active = pathname === href || pathname.startsWith(`${href}/`);
-    return cn(
+  const isActive = (href: string) =>
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`);
+
+  const navLinkClass = (href: string) =>
+    cn(
       "link-u text-[11px] font-medium uppercase tracking-[0.2em] transition-colors",
-      active ? "text-white" : "text-white/80 hover:text-white"
+      isActive(href) ? "text-white" : "text-white/80 hover:text-white"
     );
-  };
 
   const telHref = buildCallableTelHref(storeConfig.phone);
 
@@ -81,10 +85,9 @@ export function SiteHeader() {
           <BrandLogo variant="header" inverted />
         </Link>
 
-        <nav aria-label="Ana menü" className="hidden items-center gap-10 md:flex">
+        <nav aria-label="Ana menü" className="hidden items-center gap-9 md:flex">
           {NAV.map((item) => {
-            const active =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
