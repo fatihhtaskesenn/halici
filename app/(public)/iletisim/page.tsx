@@ -183,7 +183,7 @@ export default function ContactPage() {
                 title="Halıcı mağaza konumu — Gaziantep"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="h-[380px] w-full border-0 contrast-[0.95] grayscale-[0.2] sm:h-[440px]"
+                className="h-[280px] w-full border-0 contrast-[0.95] grayscale-[0.2] sm:h-[440px]"
               />
             </div>
           </Reveal>

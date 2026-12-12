@@ -37,7 +37,7 @@ export function PageHero({
       <section
         className={cn(
           "relative w-full overflow-hidden bg-paper text-chalk",
-          compact ? "pt-32 pb-10 sm:pt-36 sm:pb-12" : "pt-36 pb-16 sm:pt-44 sm:pb-20"
+          compact ? "pt-24 pb-8 sm:pt-36 sm:pb-12" : "pt-28 pb-12 sm:pt-44 sm:pb-20"
         )}
       >
         {ambientVideo && (
@@ -49,7 +49,7 @@ export function PageHero({
             playsInline
             preload="metadata"
             aria-hidden
-            className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-35"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover object-[68%_center] opacity-35 lg:object-center"
           />
         )}
         <div
@@ -97,8 +97,8 @@ export function PageHero({
               "rise font-serif tracking-tight text-chalk",
               eyebrow ? "mt-4" : "mt-1",
               compact
-                ? "text-3xl leading-tight sm:text-4xl"
-                : "max-w-3xl text-4xl leading-[1.06] sm:text-6xl"
+                ? "text-2xl leading-tight sm:text-4xl"
+                : "max-w-3xl text-3xl leading-[1.08] sm:text-6xl"
             )}
             style={{ "--d": 200 } as React.CSSProperties}
           >

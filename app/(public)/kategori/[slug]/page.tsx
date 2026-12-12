@@ -56,10 +56,10 @@ export default async function CategoryPage({ params }: { params: Params }) {
           { label: category.name },
         ]}
       >
-        <div className="flex flex-wrap gap-2">
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
           <Link
             href="/urunler"
-            className="border border-white/25 bg-white/[0.03] px-4 py-2 text-[11px] font-medium tracking-[0.2em] text-fog uppercase transition-colors hover:border-white/70 hover:text-white"
+            className="shrink-0 border border-white/25 bg-white/[0.03] px-4 py-2 text-[11px] font-medium tracking-[0.2em] text-fog uppercase transition-colors hover:border-white/70 hover:text-white"
           >
             Tüm Halılar
           </Link>
@@ -70,7 +70,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
                 key={cat.slug}
                 href={`/kategori/${cat.slug}`}
                 className={cn(
-                  "inline-flex items-center gap-2 border px-4 py-2 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors",
+                  "inline-flex shrink-0 items-center gap-2 border px-4 py-2 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors",
                   active
                     ? "border-chalk bg-chalk text-ink"
                     : "border-white/25 bg-white/[0.03] text-fog hover:border-white/70 hover:text-white"
@@ -94,7 +94,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
             Bu kategoride şu an listelenen ürün yok.
           </div>
         ) : (
-          <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-14 md:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-x-3.5 gap-y-10 sm:mt-10 sm:gap-x-5 sm:gap-y-14 md:grid-cols-3 lg:grid-cols-4">
             {products.map((product, index) => (
               <Reveal key={product.id} delay={(index % 4) * 90}>
                 <ProductCard product={product} />

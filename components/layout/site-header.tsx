@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Phone } from "lucide-react";
+import { Phone } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { storeConfig } from "@/lib/store-config";
 import { cn } from "@/lib/utils";
@@ -53,10 +53,17 @@ export function SiteHeader() {
     };
   }, [pathname]);
 
-  const isActive = (href: string) =>
-    href === "/"
-      ? pathname === "/"
-      : pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    if (href === "/urunler") {
+      return (
+        pathname === "/urunler" ||
+        pathname.startsWith("/urunler/") ||
+        pathname.startsWith("/kategori/")
+      );
+    }
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   const navLinkClass = (href: string) =>
     cn(
@@ -76,7 +83,7 @@ export function SiteHeader() {
           : "translate-y-0 opacity-100"
       )}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-2.5 md:justify-between md:px-5 md:py-3 lg:px-8">
         <Link
           href="/"
           aria-label={`${storeConfig.name} — Ana sayfa`}
@@ -118,29 +125,6 @@ export function SiteHeader() {
               </span>
             ))}
         </nav>
-
-        <details className="relative md:hidden">
-          <summary
-            aria-label="Menüyü aç"
-            className="flex cursor-pointer list-none items-center p-2 text-white [&::-webkit-details-marker]:hidden"
-          >
-            <Menu aria-hidden className="size-6" />
-          </summary>
-          <nav
-            aria-label="Mobil menü"
-            className="absolute right-0 mt-3 w-60 border border-white/15 bg-paper/90 py-2 text-chalk shadow-xl backdrop-blur-lg"
-          >
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="block px-5 py-3 text-xs font-medium tracking-[0.2em] text-chalk/90 uppercase hover:bg-white/10 hover:text-white"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </details>
       </div>
     </header>
   );

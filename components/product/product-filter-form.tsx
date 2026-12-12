@@ -11,7 +11,7 @@ interface Props {
 const labelClass =
   "mb-1.5 block text-[11px] font-medium tracking-[0.18em] text-muted uppercase";
 const fieldClass =
-  "w-full border-0 border-b border-white/25 bg-transparent px-0 py-2 text-sm text-chalk placeholder:text-muted focus:border-brand-500 focus:outline-none";
+  "w-full border-0 border-b border-white/25 bg-transparent px-0 py-2.5 text-base text-chalk placeholder:text-muted focus:border-brand-500 focus:outline-none sm:py-2 sm:text-sm";
 const optionClass = "bg-paper text-chalk";
 
 /** Sunucu tarafında çalışan GET formu: JavaScript gerektirmez, URL paylaşılabilir. */
@@ -96,14 +96,14 @@ export function ProductFilterForm({ categories, colors, values }: Props) {
           </option>
         </select>
       </div>
-      <div className="flex items-center gap-5 sm:col-span-2 lg:col-span-5">
-        <button type="submit" className="btn-primary">
+      <div className="flex flex-col items-stretch gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:gap-5 lg:col-span-5">
+        <button type="submit" className="btn-primary w-full sm:w-auto">
           <Search aria-hidden className="size-4" />
           Filtrele
         </button>
         <Link
           href="/urunler"
-          className="text-[11px] font-medium tracking-[0.2em] text-fog uppercase hover:text-white"
+          className="py-2 text-center text-[11px] font-medium tracking-[0.2em] text-fog uppercase hover:text-white sm:py-0"
         >
           Temizle
         </Link>

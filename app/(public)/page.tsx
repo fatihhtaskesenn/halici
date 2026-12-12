@@ -36,7 +36,7 @@ export default async function HomePage() {
   return (
     <>
       {/* TAM EKRAN VİDEO HERO */}
-      <section className="relative flex min-h-[100svh] w-full items-end overflow-hidden bg-ink">
+      <section className="relative flex min-h-[84svh] w-full items-end overflow-hidden bg-ink sm:min-h-[92svh] lg:min-h-[100svh]">
         <video
           src={storeConfig.homeVideoUrl}
           autoPlay
@@ -45,37 +45,37 @@ export default async function HomePage() {
           playsInline
           preload="auto"
           aria-label={`${storeConfig.name} ana sayfa videosu`}
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover object-[68%_center] sm:object-[64%_center] lg:object-center"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-paper via-black/20 to-black/45"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-paper via-black/30 to-black/50 sm:via-black/20 sm:to-black/45"
         />
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/65 via-black/20 to-transparent"
         />
 
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start justify-end px-5 pt-32 pb-14 sm:pb-20 lg:px-8">
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start justify-end px-5 pt-28 pb-10 sm:pt-32 sm:pb-20 lg:px-8">
           <h1
-            className="rise max-w-2xl font-serif text-4xl leading-[1.06] tracking-tight text-white drop-shadow-sm sm:text-6xl lg:text-7xl"
+            className="rise max-w-2xl font-serif text-3xl leading-[1.08] tracking-tight text-white drop-shadow-sm sm:text-6xl lg:text-7xl"
             style={{ "--d": 150 } as React.CSSProperties}
           >
             Evlerinize Renk Katan Halılar
           </h1>
           <div
-            className="rise mt-8 flex flex-wrap items-center gap-3"
+            className="rise mt-6 grid w-full grid-cols-1 gap-2.5 sm:mt-8 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-3"
             style={{ "--d": 350 } as React.CSSProperties}
           >
             <Link
               href="/urunler"
-              className="inline-flex items-center justify-center border border-white/85 bg-white/95 px-7 py-3.5 text-xs font-medium tracking-[0.2em] text-ink uppercase transition-colors duration-300 hover:bg-transparent hover:text-white"
+              className="inline-flex min-h-[46px] items-center justify-center border border-white/85 bg-white/95 px-7 py-3.5 text-xs font-medium tracking-[0.2em] text-ink uppercase transition-colors duration-300 hover:bg-transparent hover:text-white"
             >
               Halıları incele
             </Link>
             <Link
               href="/iletisim"
-              className="inline-flex items-center justify-center border border-white/45 bg-white/[0.04] px-7 py-3.5 text-xs font-medium tracking-[0.2em] text-white uppercase backdrop-blur-xs transition-colors duration-300 hover:border-white hover:bg-white/15"
+              className="inline-flex min-h-[46px] items-center justify-center border border-white/45 bg-white/[0.06] px-7 py-3.5 text-xs font-medium tracking-[0.2em] text-white uppercase backdrop-blur-xs transition-colors duration-300 hover:border-white hover:bg-white/15"
             >
               Mağazayı ziyaret et
             </Link>
@@ -144,7 +144,7 @@ export default async function HomePage() {
             Tümünü gör ({totalCount})
           </Link>
         </Reveal>
-        <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-14 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-x-3.5 gap-y-10 sm:mt-12 sm:gap-x-5 sm:gap-y-14 lg:grid-cols-4">
           {featured.map((product, index) => (
             <Reveal key={product.id} delay={(index % 4) * 90}>
               <ProductCard product={product} />

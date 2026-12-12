@@ -57,7 +57,7 @@ export function StoreGallerySlider({
       className="space-y-4"
     >
       {/* Ana slayt sahnesi */}
-      <div className="group relative aspect-video w-full overflow-hidden border border-line bg-ink shadow-2xl">
+      <div className="group relative aspect-[16/10] w-full overflow-hidden border border-line bg-ink shadow-2xl sm:aspect-video">
         {items.map((item, idx) => {
           const isActive = idx === activeIndex;
           return (
@@ -89,16 +89,16 @@ export function StoreGallerySlider({
           className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-36 bg-gradient-to-t from-black/80 via-black/35 to-transparent"
         />
 
-        <div className="absolute inset-x-0 bottom-0 z-30 flex items-end justify-between gap-4 p-5 sm:p-8">
+        <div className="absolute inset-x-0 bottom-0 z-30 flex items-end justify-between gap-3 p-3.5 sm:gap-4 sm:p-8">
           <div>
-            <p className="text-[11px] font-medium tracking-[0.22em] text-brand-500 uppercase">
+            <p className="text-[10px] font-medium tracking-[0.2em] text-brand-500 uppercase sm:text-[11px]">
               {String(activeIndex + 1).padStart(2, "0")} /{" "}
               {String(count).padStart(2, "0")}
             </p>
             {current && (
               <p
                 aria-live="polite"
-                className="mt-1 font-serif text-xl text-white sm:text-2xl"
+                className="mt-0.5 font-serif text-base text-white sm:mt-1 sm:text-2xl"
               >
                 {current.caption}
               </p>
@@ -106,22 +106,22 @@ export function StoreGallerySlider({
           </div>
 
           {count > 1 && (
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={goPrev}
                 aria-label="Önceki mağaza görseli"
-                className="inline-flex size-10 items-center justify-center border border-white/30 bg-black/35 text-white backdrop-blur-sm transition-colors hover:border-white hover:bg-white hover:text-ink"
+                className="inline-flex size-9 items-center justify-center border border-white/30 bg-black/45 text-white backdrop-blur-sm transition-colors hover:border-white hover:bg-white hover:text-ink sm:size-10"
               >
-                <ChevronLeft aria-hidden className="size-5" />
+                <ChevronLeft aria-hidden className="size-4 sm:size-5" />
               </button>
               <button
                 type="button"
                 onClick={goNext}
                 aria-label="Sonraki mağaza görseli"
-                className="inline-flex size-10 items-center justify-center border border-white/30 bg-black/35 text-white backdrop-blur-sm transition-colors hover:border-white hover:bg-white hover:text-ink"
+                className="inline-flex size-9 items-center justify-center border border-white/30 bg-black/45 text-white backdrop-blur-sm transition-colors hover:border-white hover:bg-white hover:text-ink sm:size-10"
               >
-                <ChevronRight aria-hidden className="size-5" />
+                <ChevronRight aria-hidden className="size-4 sm:size-5" />
               </button>
             </div>
           )}
@@ -133,7 +133,7 @@ export function StoreGallerySlider({
         <div
           role="tablist"
           aria-label="Mağaza fotoğrafları seçimi"
-          className="grid grid-cols-5 gap-2.5 sm:gap-4"
+          className="grid grid-cols-5 gap-1.5 sm:gap-4"
         >
           {items.map((item, idx) => {
             const isActive = idx === activeIndex;

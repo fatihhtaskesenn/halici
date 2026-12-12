@@ -29,14 +29,14 @@ export function ProductCard({ product }: { product: Product }) {
             <ArrowRight aria-hidden className="size-4" />
           </div>
         </div>
-        <div className="mt-4 space-y-1.5">
-          <p className="text-[11px] tracking-[0.18em] text-muted uppercase">
+        <div className="mt-3 space-y-1 sm:mt-4 sm:space-y-1.5">
+          <p className="text-[10px] tracking-[0.14em] text-muted uppercase sm:text-[11px] sm:tracking-[0.18em]">
             {product.widthCm} × {product.lengthCm} cm · {product.color}
           </p>
-          <h3 className="font-serif text-xl leading-snug text-chalk transition-colors duration-300 group-hover:text-brand-500">
+          <h3 className="font-serif text-base leading-snug text-chalk transition-colors duration-300 group-hover:text-brand-500 sm:text-xl">
             {product.name}
           </h3>
-          <div className="flex items-baseline justify-between gap-3 pt-1">
+          <div className="flex flex-col gap-1 pt-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
             <Price
               priceKurus={product.priceKurus}
               salePriceKurus={product.salePriceKurus}

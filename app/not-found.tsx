@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { PageHero } from "@/components/layout/page-hero";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -30,6 +31,7 @@ export default function GlobalNotFound() {
         </PageHero>
       </main>
       <SiteFooter />
+      <MobileBottomNav />
     </>
   );
 }

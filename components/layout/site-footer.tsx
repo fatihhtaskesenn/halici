@@ -6,7 +6,7 @@ const link = "block text-sm text-fog transition-colors hover:text-white";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-28 border-t border-line bg-ink/80 text-chalk backdrop-blur-sm">
+    <footer className="mt-20 border-t border-line bg-ink/80 pb-20 text-chalk backdrop-blur-sm sm:mt-28 md:pb-0">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:grid-cols-3 lg:px-8">
         <div>
           <Link

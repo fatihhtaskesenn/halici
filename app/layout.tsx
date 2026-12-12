@@ -1,9 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { getPublicEnv } from "@/lib/env";
 import { storeConfig } from "@/lib/store-config";
 
 const siteUrl = getPublicEnv().NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#1c2127",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -23,7 +30,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr">
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen overflow-x-hidden antialiased">
+        {children}
+      </body>
     </html>
   );
 }
