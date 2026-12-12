@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Menu, Phone } from "lucide-react";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import { storeConfig } from "@/lib/store-config";
 
 const NAV = [
@@ -14,12 +15,13 @@ const navLink =
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
         <Link
           href="/"
-          className="font-serif text-xl tracking-[0.12em] text-ink uppercase"
+          aria-label={`${storeConfig.name} — Ana sayfa`}
+          className="inline-flex items-center transition-opacity hover:opacity-85"
         >
-          {storeConfig.name}
+          <BrandLogo variant="header" />
         </Link>
 
         <nav aria-label="Ana menü" className="hidden items-center gap-10 md:flex">

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { ProductCard } from "@/components/product/product-card";
 import { Reveal } from "@/components/ui/reveal";
-import { RugPlaceholder } from "@/components/ui/rug-placeholder";
 import {
   getCategories,
   getFeaturedProducts,
@@ -31,21 +30,15 @@ export default async function HomePage() {
     getCategories(),
     getTotalProductCount(),
   ]);
-  const heroProduct = featured[0];
-  const accentProduct = featured[1];
-  const heroImage = heroProduct?.images[0];
-  const accentImage = accentProduct?.images[0];
-  const heroTone = heroProduct?.tone ?? "#7a2e2e";
-  const accentTone = accentProduct?.tone ?? "#4a7a9b";
 
   return (
     <>
       {/* HERO */}
       <section className="relative overflow-hidden border-b border-line">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:py-28">
-          <div className="lg:col-span-6">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-24">
+          <div className="lg:col-span-5">
             <p className="eyebrow rise" style={{ "--d": 100 } as React.CSSProperties}>
-              Halı koleksiyonu
+              {storeConfig.name} koleksiyonu
             </p>
             <h1
               className="display rise mt-7"
@@ -74,42 +67,29 @@ export default async function HomePage() {
           </div>
 
           <div
-            className="rise relative lg:col-span-6"
+            className="rise relative lg:col-span-7"
             style={{ "--d": 350 } as React.CSSProperties}
           >
             {/* ofset çerçeve */}
             <div
               aria-hidden
-              className="absolute -top-4 -right-4 hidden h-full w-full border border-brand-600/60 sm:block"
+              className="absolute -top-3 -right-3 hidden h-full w-full border border-brand-600/50 sm:block"
             />
-            <div className="mask-in relative overflow-hidden bg-sand" style={{ "--d": 500 } as React.CSSProperties}>
-              {heroImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={heroImage}
-                  alt={heroProduct?.name ?? "Öne çıkan halı"}
-                  loading="eager"
-                  className="aspect-[4/5] w-full object-cover"
-                />
-              ) : (
-                <RugPlaceholder tone={heroTone} ratio="aspect-[4/5]" />
-              )}
-            </div>
             <div
-              className="rise absolute -bottom-6 -left-4 hidden w-40 overflow-hidden border-4 border-paper bg-sand shadow-md sm:block lg:-left-10 lg:w-48"
-              style={{ "--d": 900 } as React.CSSProperties}
+              className="mask-in relative aspect-video overflow-hidden border border-line bg-white shadow-sm"
+              style={{ "--d": 500 } as React.CSSProperties}
             >
-              {accentImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={accentImage}
-                  alt={accentProduct?.name ?? "Koleksiyon detayı"}
-                  loading="eager"
-                  className="aspect-square w-full object-cover"
-                />
-              ) : (
-                <RugPlaceholder tone={accentTone} label="Demo" ratio="aspect-square" />
-              )}
+              <video
+                src={storeConfig.introVideoUrl}
+                poster={storeConfig.logoSquareUrl}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label={`${storeConfig.name} tanıtım videosu`}
+                className="h-full w-full object-cover"
+              />
             </div>
           </div>
         </div>

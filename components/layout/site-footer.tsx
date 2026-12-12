@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import { storeConfig } from "@/lib/store-config";
 
 const link = "block text-sm text-white/75 transition-colors hover:text-white";
@@ -8,9 +9,13 @@ export function SiteFooter() {
     <footer className="mt-28 bg-ink text-white">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:grid-cols-3 lg:px-8">
         <div>
-          <p className="font-serif text-2xl tracking-[0.12em] uppercase">
-            {storeConfig.name}
-          </p>
+          <Link
+            href="/"
+            aria-label={`${storeConfig.name} — Ana sayfa`}
+            className="inline-block transition-opacity hover:opacity-90"
+          >
+            <BrandLogo variant="footer" />
+          </Link>
           <p className="mt-4 max-w-xs text-sm leading-6 text-white/65">
             {storeConfig.tagline}
           </p>

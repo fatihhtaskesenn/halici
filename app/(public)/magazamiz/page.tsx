@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import { storeConfig } from "@/lib/store-config";
 
 export const metadata: Metadata = {
@@ -11,7 +12,10 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-14 lg:px-8">
       <p className="eyebrow">Hakkımızda</p>
-      <h1 className="page-title mt-3">Mağazamız</h1>
+      <div className="mt-5">
+        <BrandLogo variant="inline" />
+      </div>
+      <h1 className="page-title mt-5">Mağazamız</h1>
       <div className="mt-6 space-y-4 leading-7 text-stone-700">
         <p>
           {storeConfig.name} olarak halı seçiminde size yardımcı oluyoruz.

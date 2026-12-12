@@ -1,14 +1,16 @@
 /**
  * Mağaza kimliği ve iletişim ayarları.
  *
- * DİKKAT: Aşağıdaki değerler DEMO / yer tutucudur. Gerçek mağaza adı, logo, adres ve
- * telefon bilgileri henüz bilinmiyor. Aşama 2'den itibaren bu ayarlar veritabanındaki
- * `store_settings` tablosundan, admin panelinden yönetilecektir.
+ * DİKKAT: `isDemo: true` iken vitrin demo ürün verisi kullanır; telefon, WhatsApp ve
+ * adres alanları admin ayarlarından doldurulacaktır.
  */
 export interface StoreConfig {
   /** true iken vitrin demo uyarısı gösterir ve arama motorlarına kapalıdır. */
   isDemo: boolean;
   name: string;
+  logoUrl: string;
+  logoSquareUrl: string;
+  introVideoUrl: string;
   tagline: string;
   /** Boş bırakılırsa telefon butonu gösterilmez. */
   phone: string;
@@ -22,7 +24,10 @@ export interface StoreConfig {
 
 export const storeConfig: StoreConfig = {
   isDemo: true,
-  name: "Halı Mağazası",
+  name: "Halıcı",
+  logoUrl: "/images/halici-logo.png",
+  logoSquareUrl: "/images/halici-logo-square.png",
+  introVideoUrl: "/videos/haliciintro.mp4",
   tagline: "El dokuması ve makine halıları, mağazamızda sizi bekliyor.",
   phone: "",
   whatsappNumber: "",
