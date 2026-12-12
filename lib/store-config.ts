@@ -10,6 +10,7 @@ export interface StoreConfig {
   name: string;
   logoUrl: string;
   logoSquareUrl: string;
+  homeVideoUrl: string;
   introVideoUrl: string;
   tagline: string;
   /** Boş bırakılırsa telefon butonu gösterilmez. */
@@ -27,6 +28,7 @@ export const storeConfig: StoreConfig = {
   name: "Halıcı",
   logoUrl: "/images/halici-logo.png",
   logoSquareUrl: "/images/halici-logo-square.png",
+  homeVideoUrl: "/videos/halihome.mp4",
   introVideoUrl: "/videos/haliciintro.mp4",
   tagline: "El dokuması ve makine halıları, mağazamızda sizi bekliyor.",
   phone: "",

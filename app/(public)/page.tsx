@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { DemoBanner } from "@/components/layout/demo-banner";
 import { ProductCard } from "@/components/product/product-card";
 import { Reveal } from "@/components/ui/reveal";
 import {
@@ -33,67 +34,55 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* HERO */}
-      <section className="relative overflow-hidden border-b border-line">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-24">
-          <div className="lg:col-span-5">
-            <p className="eyebrow rise" style={{ "--d": 100 } as React.CSSProperties}>
-              {storeConfig.name} koleksiyonu
-            </p>
-            <h1
-              className="display rise mt-7"
-              style={{ "--d": 250 } as React.CSSProperties}
-            >
-              Evinize karakter katan{" "}
-              <em className="text-brand-600 italic">halılar.</em>
-            </h1>
-            <p
-              className="rise mt-8 max-w-md text-lg leading-8 text-stone-700"
-              style={{ "--d": 450 } as React.CSSProperties}
-            >
-              {storeConfig.tagline}
-            </p>
-            <div
-              className="rise mt-10 flex flex-wrap gap-3"
-              style={{ "--d": 600 } as React.CSSProperties}
-            >
-              <Link href="/urunler" className="btn-primary">
-                Halıları incele
-              </Link>
-              <Link href="/iletisim" className="btn-outline">
-                Mağazayı ziyaret et
-              </Link>
-            </div>
-          </div>
+      {/* TAM EKRAN VİDEO HERO */}
+      <section className="relative flex min-h-[100svh] w-full items-end overflow-hidden bg-ink">
+        <video
+          src={storeConfig.homeVideoUrl}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-label={`${storeConfig.name} ana sayfa videosu`}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/45"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/65 via-black/20 to-transparent"
+        />
 
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start justify-end px-5 pt-32 pb-14 sm:pb-20 lg:px-8">
+          <h1
+            className="rise max-w-2xl font-serif text-4xl leading-[1.06] tracking-tight text-white drop-shadow-sm sm:text-6xl lg:text-7xl"
+            style={{ "--d": 150 } as React.CSSProperties}
+          >
+            Evlerinize Renk Katan Halılar
+          </h1>
           <div
-            className="rise relative lg:col-span-7"
+            className="rise mt-8 flex flex-wrap items-center gap-3"
             style={{ "--d": 350 } as React.CSSProperties}
           >
-            {/* ofset çerçeve */}
-            <div
-              aria-hidden
-              className="absolute -top-3 -right-3 hidden h-full w-full border border-brand-600/50 sm:block"
-            />
-            <div
-              className="mask-in relative aspect-video overflow-hidden border border-line bg-white shadow-sm"
-              style={{ "--d": 500 } as React.CSSProperties}
+            <Link
+              href="/urunler"
+              className="inline-flex items-center justify-center border border-white bg-white px-7 py-3.5 text-xs font-medium tracking-[0.2em] text-ink uppercase transition-colors duration-300 hover:bg-transparent hover:text-white"
             >
-              <video
-                src={storeConfig.introVideoUrl}
-                poster={storeConfig.logoSquareUrl}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                aria-label={`${storeConfig.name} tanıtım videosu`}
-                className="h-full w-full object-cover"
-              />
-            </div>
+              Halıları incele
+            </Link>
+            <Link
+              href="/iletisim"
+              className="inline-flex items-center justify-center border border-white/60 px-7 py-3.5 text-xs font-medium tracking-[0.2em] text-white uppercase transition-colors duration-300 hover:border-white hover:bg-white/15"
+            >
+              Mağazayı ziyaret et
+            </Link>
           </div>
         </div>
       </section>
+
+      <DemoBanner inline />
 
       {/* KATEGORİLER */}
       <section className="mx-auto max-w-7xl px-5 pt-28 lg:px-8">
