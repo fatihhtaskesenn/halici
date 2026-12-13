@@ -42,7 +42,7 @@ export const storeConfig: StoreConfig = {
   tagline: "El dokuması ve makine halıları, mağazamızda sizi bekliyor.",
   phone: "+90 (000) 000 00 00",
   whatsappNumber: "+90 (000) 000 00 00",
-  address: "Gaziantep (Geçici örnek konum)",
+  address: "Gaziantep",
   mapUrl: "https://www.google.com/maps/search/?api=1&query=Gaziantep",
   mapEmbedUrl: "https://www.google.com/maps?q=Gaziantep&z=12&output=embed",
   storeGallery: [

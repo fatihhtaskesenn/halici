@@ -3,8 +3,17 @@ import { buildProductWhatsAppUrl } from "@/lib/whatsapp";
 import { storeConfig } from "@/lib/store-config";
 import type { Product } from "@/types/product";
 
-export function WhatsAppButton({ product }: { product: Product }) {
-  const url = buildProductWhatsAppUrl(product, storeConfig.whatsappNumber);
+export function WhatsAppButton({
+  product,
+  whatsappNumber,
+}: {
+  product: Product;
+  whatsappNumber?: string;
+}) {
+  const url = buildProductWhatsAppUrl(
+    product,
+    whatsappNumber ?? storeConfig.whatsappNumber
+  );
 
   if (!url) {
     return (

@@ -16,8 +16,16 @@ const NAV = [
   { href: "/iletisim", label: "İletişim" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({
+  phone,
+  storeName,
+}: {
+  phone?: string;
+  storeName?: string;
+} = {}) {
   const pathname = usePathname();
+  const effectivePhone = phone ?? storeConfig.phone;
+  const effectiveName = storeName ?? storeConfig.name;
   const [hidden, setHidden] = useState(false);
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastYRef = useRef(0);
@@ -71,7 +79,7 @@ export function SiteHeader() {
       isActive(href) ? "text-white" : "text-white/80 hover:text-white"
     );
 
-  const telHref = buildCallableTelHref(storeConfig.phone);
+  const telHref = buildCallableTelHref(effectivePhone);
 
   return (
     <header
@@ -86,7 +94,7 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-2.5 md:justify-between md:px-5 md:py-3 lg:px-8">
         <Link
           href="/"
-          aria-label={`${storeConfig.name} — Ana sayfa`}
+          aria-label={`${effectiveName} — Ana sayfa`}
           className="inline-flex items-center transition-opacity hover:opacity-85"
         >
           <BrandLogo variant="header" inverted />
@@ -106,14 +114,14 @@ export function SiteHeader() {
               </Link>
             );
           })}
-          {storeConfig.phone &&
+          {effectivePhone &&
             (telHref ? (
               <a
                 href={telHref}
                 className="inline-flex items-center gap-2 border-l border-white/20 pl-10 text-sm text-white/90 transition-colors hover:text-white"
               >
                 <Phone aria-hidden className="size-4" />
-                {storeConfig.phone}
+                {effectivePhone}
               </a>
             ) : (
               <span
@@ -121,7 +129,7 @@ export function SiteHeader() {
                 className="inline-flex items-center gap-2 border-l border-white/20 pl-10 text-sm text-white/75"
               >
                 <Phone aria-hidden className="size-4" />
-                {storeConfig.phone}
+                {effectivePhone}
               </span>
             ))}
         </nav>

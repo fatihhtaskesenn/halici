@@ -17,11 +17,23 @@ interface CookieToSet {
 export async function updateSupabaseSession(
   request: NextRequest
 ): Promise<NextResponse> {
+  const { pathname } = request.nextUrl;
+  const isProtectedAdminPath =
+    pathname.startsWith("/admin") && !pathname.startsWith("/admin/giris");
+
   let response = NextResponse.next({
     request,
   });
 
   if (!isSupabaseConfigured()) {
+    if (isProtectedAdminPath) {
+      const devCookie = request.cookies.get("halici_admin_preview")?.value;
+      if (!devCookie || process.env.NODE_ENV === "production") {
+        const loginUrl = request.nextUrl.clone();
+        loginUrl.pathname = "/admin/giris";
+        return NextResponse.redirect(loginUrl);
+      }
+    }
     return response;
   }
 
@@ -52,7 +64,15 @@ export async function updateSupabaseSession(
     },
   });
 
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (isProtectedAdminPath && !user) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/admin/giris";
+    return NextResponse.redirect(loginUrl);
+  }
 
   return response;
 }

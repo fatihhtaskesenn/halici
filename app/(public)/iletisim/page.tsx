@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Clock, ExternalLink, MapPin, MessageCircle, Phone } from "lucide-react";
 import { PageHero } from "@/components/layout/page-hero";
 import { Reveal } from "@/components/ui/reveal";
-import { storeConfig } from "@/lib/store-config";
+import { getEffectiveStoreConfig } from "@/features/settings/queries";
 import {
   buildCallableTelHref,
   buildGeneralWhatsAppUrl,
@@ -15,7 +15,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/iletisim" },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const storeConfig = await getEffectiveStoreConfig();
   const whatsapp = buildGeneralWhatsAppUrl(storeConfig.whatsappNumber);
   const telHref = buildCallableTelHref(storeConfig.phone);
 
@@ -29,17 +30,6 @@ export default function ContactPage() {
       />
 
       <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
-        {storeConfig.isDemo && (
-          <Reveal className="mb-12 border border-amber-400/35 bg-amber-950/35 p-5 text-sm leading-6 text-amber-200/90">
-            <strong className="text-amber-100">Geçici Örnek Bilgiler:</strong>{" "}
-            Harita konumu şimdilik <strong>Gaziantep</strong> olarak işaretlenmiş,
-            telefon alanı ise bilerek geçersiz örnek numara (
-            <code className="font-mono text-amber-100">{storeConfig.phone}</code>
-            ) olarak ayarlanmıştır. Yönetim panelinden gerçek bilgiler
-            kaydedildiğinde otomatik güncellenecektir.
-          </Reveal>
-        )}
-
         <div className="grid gap-8 lg:grid-cols-3">
           <Reveal className="border border-line bg-sand/55 p-8">
             <div className="flex items-center gap-3 text-brand-500">

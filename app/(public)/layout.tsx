@@ -1,15 +1,20 @@
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { getEffectiveStoreConfig } from "@/features/settings/queries";
 
-export default function PublicLayout({
+export const dynamic = "force-dynamic";
+
+export default async function PublicLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const config = await getEffectiveStoreConfig();
+
   return (
     <>
-      <SiteHeader />
+      <SiteHeader phone={config.phone} storeName={config.name} />
       <main>{children}</main>
-      <SiteFooter />
+      <SiteFooter config={config} />
       <MobileBottomNav />
     </>
   );

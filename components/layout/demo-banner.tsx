@@ -1,7 +1,8 @@
 import { storeConfig } from "@/lib/store-config";
 
-export function DemoBanner() {
-  if (!storeConfig.isDemo) return null;
+export function DemoBanner({ isDemo }: { isDemo?: boolean }) {
+  const show = isDemo ?? storeConfig.isDemo;
+  if (!show) return null;
 
   return (
     <div className="border-y border-line bg-white/[0.02] px-4 py-2.5 text-center text-[11px] tracking-wide text-fog">

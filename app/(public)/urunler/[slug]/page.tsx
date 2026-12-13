@@ -8,6 +8,7 @@ import { Price } from "@/components/ui/price";
 import { Reveal } from "@/components/ui/reveal";
 import { RugPlaceholder } from "@/components/ui/rug-placeholder";
 import { StockLabel } from "@/components/ui/stock-label";
+import { getEffectiveStoreConfig } from "@/features/settings/queries";
 import {
   getCategoryBySlug,
   getProductBySlug,
@@ -42,9 +43,10 @@ export default async function ProductPage({ params }: { params: Params }) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [category, related] = await Promise.all([
+  const [category, related, config] = await Promise.all([
     getCategoryBySlug(product.categorySlug),
     getRelatedProducts(product),
+    getEffectiveStoreConfig(),
   ]);
 
   const specs: [string, string | undefined][] = [
@@ -129,7 +131,10 @@ export default async function ProductPage({ params }: { params: Params }) {
             </dl>
 
             <div className="mt-8">
-              <WhatsAppButton product={product} />
+              <WhatsAppButton
+                product={product}
+                whatsappNumber={config.whatsappNumber}
+              />
               <p className="mt-4 text-xs leading-5 text-muted">
                 Butona tıkladığınızda WhatsApp, ürün bilgilerini içeren hazır bir
                 mesajla açılır. Mesaj sizin cihazınızdan siz gönderdiğinizde

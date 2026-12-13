@@ -39,6 +39,10 @@ next-env.d.ts
 # Supabase local temp
 supabase/.temp
 
+# Local development store & local uploads
+/.data/
+/public/uploads/
+
 # OS / Editor
 .DS_Store
 Thumbs.db
