@@ -50,29 +50,30 @@ export function SiteFooter({ config = storeConfig }: { config?: StoreConfig }) {
             <p className="text-muted">İletişim bilgileri yakında eklenecek.</p>
           )}
         </div>
-        <div className="space-y-3">
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm leading-7 text-fog">
+            <span>Bu sistem</span>
+            <a
+              href="https://stonecouper.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="StoneCouper — stonecouper.com"
+              className="inline-flex shrink-0 items-center transition-opacity hover:opacity-85"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/stonecouper-logo.png"
+                alt="StoneCouper"
+                className="h-16 w-auto object-contain opacity-95 sm:h-20"
+              />
+            </a>
+            <span>tarafından geliştirilmiştir.</span>
+          </div>
           <a
             href="https://stonecouper.com"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="StoneCouper — stonecouper.com"
-            className="inline-block transition-opacity hover:opacity-85"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/stonecouper-logo.png"
-              alt="StoneCouper"
-              className="h-14 w-auto object-contain opacity-95 sm:h-16"
-            />
-          </a>
-          <p className="text-sm leading-6 text-fog">
-            Bu sistem StoneCouper tarafından geliştirilmiştir.
-          </p>
-          <a
-            href="https://stonecouper.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block text-sm font-medium text-chalk/90 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-brand-500"
+            className="inline-block text-sm font-semibold text-chalk underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-brand-500"
           >
             stonecouper.com
           </a>
