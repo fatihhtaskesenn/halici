@@ -123,9 +123,10 @@ export async function getCurrentAdminUser(): Promise<AdminUser | null> {
     if (!session) return null;
 
     const db = readLocalDb();
+    const members = Array.isArray(db.staffMembers) ? db.staffMembers : [];
     const matchedMember = session.userId
-      ? db.staffMembers.find((m) => m.id === session.userId)
-      : db.staffMembers.find((m) => m.role === session.role && m.isActive);
+      ? members.find((m) => m.id === session.userId)
+      : members.find((m) => m.role === session.role && m.isActive);
 
     if (!matchedMember || !matchedMember.isActive) {
       return null;

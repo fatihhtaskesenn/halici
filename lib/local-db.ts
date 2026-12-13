@@ -420,7 +420,10 @@ function buildInitialSeed(): LocalStoreDatabase {
   };
 }
 
+const CACHE_SCHEMA_REV = 3;
+
 interface DbMemoryCache {
+  schemaRev: number;
   mtimeMs: number;
   data: LocalStoreDatabase;
 }
@@ -456,7 +459,11 @@ export function readLocalDb(): LocalStoreDatabase {
     mkdirSync(DATA_DIR, { recursive: true });
     writeFileSync(DB_PATH, JSON.stringify(initial, null, 2), "utf8");
     const mtimeMs = statSync(DB_PATH).mtimeMs;
-    globalForDb.__haliciDbCache = { mtimeMs, data: initial };
+    globalForDb.__haliciDbCache = {
+      schemaRev: CACHE_SCHEMA_REV,
+      mtimeMs,
+      data: initial,
+    };
     return initial;
   }
 
@@ -464,21 +471,31 @@ export function readLocalDb(): LocalStoreDatabase {
     const mtimeMs = statSync(DB_PATH).mtimeMs;
     if (
       globalForDb.__haliciDbCache &&
+      globalForDb.__haliciDbCache.schemaRev === CACHE_SCHEMA_REV &&
       globalForDb.__haliciDbCache.mtimeMs === mtimeMs
     ) {
-      return globalForDb.__haliciDbCache.data;
+      return ensureHydrated(globalForDb.__haliciDbCache.data);
     }
 
     const raw = readFileSync(DB_PATH, "utf8");
     const parsed = ensureHydrated(JSON.parse(raw) as LocalStoreDatabase);
-    globalForDb.__haliciDbCache = { mtimeMs, data: parsed };
+    const nextMtime = statSync(DB_PATH).mtimeMs;
+    globalForDb.__haliciDbCache = {
+      schemaRev: CACHE_SCHEMA_REV,
+      mtimeMs: nextMtime,
+      data: parsed,
+    };
     return parsed;
   } catch {
     const fallback = buildInitialSeed();
     mkdirSync(DATA_DIR, { recursive: true });
     writeFileSync(DB_PATH, JSON.stringify(fallback, null, 2), "utf8");
     const mtimeMs = statSync(DB_PATH).mtimeMs;
-    globalForDb.__haliciDbCache = { mtimeMs, data: fallback };
+    globalForDb.__haliciDbCache = {
+      schemaRev: CACHE_SCHEMA_REV,
+      mtimeMs,
+      data: fallback,
+    };
     return fallback;
   }
 }
@@ -487,7 +504,11 @@ export function writeLocalDb(db: LocalStoreDatabase): void {
   mkdirSync(DATA_DIR, { recursive: true });
   writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf8");
   const mtimeMs = statSync(DB_PATH).mtimeMs;
-  globalForDb.__haliciDbCache = { mtimeMs, data: db };
+  globalForDb.__haliciDbCache = {
+    schemaRev: CACHE_SCHEMA_REV,
+    mtimeMs,
+    data: db,
+  };
 }
 
 export function mutateLocalDb<T>(
