@@ -71,12 +71,8 @@ export default function AboutPage() {
             <p className="leading-7 text-fog">
               {storeConfig.name} dijital vitrininde güncel koleksiyonumuzu,
               ölçüleri ve fiyatları şeffaf biçimde inceleyebilir; beğendiğiniz
-              model hakkında tek dokunuşla WhatsApp üzerinden bilgi sorabilir
-              veya mağazamızı ziyaret edebilirsiniz.
-            </p>
-            <p className="mt-6 border border-amber-400/35 bg-amber-950/35 p-4 text-sm leading-6 text-amber-200/90">
-              Bu sayfanın kurumsal tanıtım metni geçicidir. Mağaza kuruluş
-              hikâyesi ve detaylı bilgiler mağaza ayarlarından güncellenecektir.
+              model hakkında tek dokunuşla bilgi sorabilir veya mağazamızı
+              ziyaret edebilirsiniz.
             </p>
           </div>
         </Reveal>

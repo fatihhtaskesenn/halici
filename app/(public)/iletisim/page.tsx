@@ -87,18 +87,15 @@ export default async function ContactPage() {
                   {storeConfig.phone}
                 </a>
               ) : storeConfig.phone ? (
-                <div className="flex items-center justify-between border border-white/15 bg-white/[0.03] px-4 py-3 text-sm text-chalk">
+                <div className="flex items-center border border-white/15 bg-white/[0.03] px-4 py-3 text-sm text-chalk">
                   <span className="inline-flex items-center gap-2 font-mono">
                     <Phone aria-hidden className="size-4 text-brand-500" />
                     {storeConfig.phone}
                   </span>
-                  <span className="text-[10px] tracking-[0.16em] text-amber-300/90 uppercase">
-                    Örnek numara
-                  </span>
                 </div>
               ) : null}
 
-              {whatsapp ? (
+              {whatsapp && (
                 <a
                   href={whatsapp}
                   target="_blank"
@@ -108,11 +105,6 @@ export default async function ContactPage() {
                   <MessageCircle aria-hidden className="size-4" />
                   WhatsApp ile yazın
                 </a>
-              ) : (
-                <p className="text-xs leading-5 text-muted">
-                  Geçerli mağaza WhatsApp numarası tanımlandığında doğrudan
-                  mesajlaşma butonu aktif olacaktır.
-                </p>
               )}
             </div>
           </Reveal>

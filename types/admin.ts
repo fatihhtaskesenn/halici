@@ -26,6 +26,48 @@ export type SaleStatus = "completed" | "cancelled" | "returned";
 
 export type StockDisplayMode = "status_only" | "ask_when_low";
 
+export type MarketplacePlatformId =
+  | "trendyol"
+  | "hepsiburada"
+  | "n11"
+  | "amazon_tr"
+  | "ciceksepeti";
+
+export interface MarketplaceConnection {
+  platform: MarketplacePlatformId;
+  displayName: string;
+  subtitle: string;
+  accentHex: string;
+  sellerIdLabel: string;
+  apiKeyLabel: string;
+  apiSecretLabel: string;
+  isConnected: boolean;
+  isActive: boolean;
+  storeTitle: string;
+  sellerId: string;
+  /** Yalnızca sunucu tarafında saklanır; istemciye maskeli gönderilir */
+  apiKey: string;
+  apiSecret: string;
+  commissionRatePct: number;
+  priceMarkupPct: number;
+  shippingFeeKurus: KurusAmount;
+  stockSafetyBuffer: number;
+  prepTimeDays: number;
+  shippingTemplate: string;
+  skuPrefix: string;
+  autoSyncStock: boolean;
+  autoSyncPrice: boolean;
+  onlyPublishedProducts: boolean;
+  syncedProductCount: number;
+  lastPreparedAt?: string;
+}
+
+export interface SanitizedMarketplaceConnection
+  extends Omit<MarketplaceConnection, "apiKey" | "apiSecret"> {
+  maskedApiKey: string;
+  hasApiSecret: boolean;
+}
+
 /**
  * Yönetim panelinde kullanılan tam halı / ürün kaydı.
  * Alış maliyeti (`costKurus`), stok miktarı (`stockQty`) ve tedarikçi bilgileri
@@ -160,5 +202,6 @@ export interface LocalStoreDatabase {
   movements: InventoryMovement[];
   sales: SaleRecord[];
   expenses: ExpenseRecord[];
+  marketplaces: MarketplaceConnection[];
   auditLogs: AuditLogRecord[];
 }

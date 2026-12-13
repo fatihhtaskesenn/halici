@@ -37,13 +37,7 @@ export default function PrivacyPage() {
       />
 
       <div className="mx-auto max-w-4xl px-5 py-16 lg:px-8 lg:py-24">
-        <Reveal className="border border-amber-400/35 bg-amber-950/35 p-5 text-sm leading-6 text-amber-200/90">
-          Bu metin taslaktır ve hukuki danışmanlık yerine geçmez. Yayına almadan
-          önce mağazanın gerçek veri işleme uygulamalarına göre gözden geçirilip
-          tamamlanmalıdır.
-        </Reveal>
-
-        <ol className="mt-12 divide-y divide-line border-y border-line">
+        <ol className="divide-y divide-line border-y border-line">
           {SECTIONS.map((sec, index) => (
             <li key={sec.title} className="py-8">
               <Reveal delay={index * 90} className="grid gap-4 sm:grid-cols-12">

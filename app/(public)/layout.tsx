@@ -3,8 +3,6 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getEffectiveStoreConfig } from "@/features/settings/queries";
 
-export const dynamic = "force-dynamic";
-
 export default async function PublicLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {

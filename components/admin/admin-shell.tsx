@@ -112,6 +112,7 @@ export function AdminShell({
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium transition-colors",
@@ -216,6 +217,7 @@ export function AdminShell({
               <li key={item.href} className="min-w-[68px] flex-1">
                 <Link
                   href={item.href}
+                  prefetch
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-1.5 py-2 text-[10px] font-medium",

@@ -40,6 +40,7 @@ export function MobileBottomNav() {
             <li key={tab.href}>
               <Link
                 href={tab.href}
+                prefetch
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-medium tracking-[0.08em] transition-colors",

@@ -44,15 +44,6 @@ export default async function AdminLoginPage() {
             }
           />
         </div>
-
-        {devPreview && (
-          <p className="mt-5 border-t border-white/10 pt-4 text-[11px] leading-5 text-muted">
-            Not: Henüz <code className="font-mono text-fog">.env.local</code>{" "}
-            üzerinde Supabase tanımlı olmadığı için giriş alanları yerel geliştirme
-            önizlemesi amacıyla dolu getirilmiştir. Canlı ortamda otomatik devre
-            dışı kalır.
-          </p>
-        )}
       </div>
 
       <Link

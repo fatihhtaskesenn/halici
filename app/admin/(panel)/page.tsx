@@ -116,7 +116,7 @@ export default async function AdminDashboardPage({
 
         <div className="border border-white/10 bg-[#1b2028] p-5">
           <div className="flex items-center justify-between text-xs text-fog">
-            <span>E-Ticaret / Vitrin Durumu</span>
+            <span>E-Ticaret & Pazaryeri</span>
             <Globe aria-hidden className="size-4 text-emerald-400" />
           </div>
           <p className="mt-3 font-serif text-3xl text-white tabular-nums">
@@ -124,8 +124,13 @@ export default async function AdminDashboardPage({
             <span className="text-sm font-normal text-fog">yayında</span>
           </p>
           <p className="mt-1.5 text-xs text-muted">
-            {stats.featuredVitrinCount} öne çıkan · {stats.campaignProductCount}{" "}
-            indirimli · {stats.hiddenVitrinCount} gizli
+            {stats.connectedMarketplacesCount} pazaryeri bağlı ·{" "}
+            <Link
+              href="/admin/vitrin"
+              className="text-brand-500 hover:underline"
+            >
+              Hesap Bağla →
+            </Link>
           </p>
         </div>
 

@@ -193,40 +193,23 @@ export function AdminSettingsForm({
           E-Ticaret Vitrin Gösterim Davranışı
         </h2>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="stockDisplayMode" className={labelCls}>
-              Müşteri Vitrininde Stok Gösterim Kuralı
-            </label>
-            <select
-              id="stockDisplayMode"
-              name="stockDisplayMode"
-              defaultValue={settings.stockDisplayMode}
-              className={inputCls}
-            >
-              <option value="status_only" className="bg-[#14181f]">
-                Stokta / Tükendi etiketi göster (gerçek adet gizli kalır)
-              </option>
-              <option value="ask_when_low" className="bg-[#14181f]">
-                Kritik az stoktaki halılarda &quot;Mağazaya Sorun&quot; göster
-              </option>
-            </select>
-          </div>
-
-          <div className="flex items-center pt-5 text-xs">
-            <label className="inline-flex cursor-pointer items-center gap-2 text-white">
-              <input
-                type="checkbox"
-                name="isDemo"
-                defaultChecked={settings.isDemo}
-                className="size-4 accent-brand-600"
-              />
-              <span>
-                Vitrin üstünde &quot;Demo örnek veri&quot; bilgilendirme bandını
-                göster
-              </span>
-            </label>
-          </div>
+        <div className="max-w-md">
+          <label htmlFor="stockDisplayMode" className={labelCls}>
+            Müşteri Vitrininde Stok Gösterim Kuralı
+          </label>
+          <select
+            id="stockDisplayMode"
+            name="stockDisplayMode"
+            defaultValue={settings.stockDisplayMode}
+            className={inputCls}
+          >
+            <option value="status_only" className="bg-[#14181f]">
+              Stokta / Tükendi etiketi göster (gerçek adet gizli kalır)
+            </option>
+            <option value="ask_when_low" className="bg-[#14181f]">
+              Kritik az stoktaki halılarda &quot;Mağazaya Sorun&quot; göster
+            </option>
+          </select>
         </div>
       </section>
 

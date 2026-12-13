@@ -1,4 +1,10 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "fs";
 import path from "path";
 import { demoCategories, demoProducts } from "@/features/products/demo-data";
 import { storeConfig } from "@/lib/store-config";
@@ -8,6 +14,7 @@ import type {
   ExpenseRecord,
   InventoryMovement,
   LocalStoreDatabase,
+  MarketplaceConnection,
   SaleRecord,
 } from "@/types/admin";
 
@@ -28,6 +35,141 @@ const SUPPLIERS = [
   "İpek Yolu Tekstil",
   "Merinos Toptan Dağıtım",
 ];
+
+export function buildDefaultMarketplaces(): MarketplaceConnection[] {
+  return [
+    {
+      platform: "trendyol",
+      displayName: "Trendyol",
+      subtitle: "Trendyol Partner Mağaza & Hızlı Halı Katalog Entegrasyonu",
+      accentHex: "#f27a1a",
+      sellerIdLabel: "Satıcı ID (Supplier ID)",
+      apiKeyLabel: "Trendyol API Key",
+      apiSecretLabel: "Trendyol API Secret",
+      isConnected: false,
+      isActive: false,
+      storeTitle: "Halıcı Resmi Mağaza",
+      sellerId: "",
+      apiKey: "",
+      apiSecret: "",
+      commissionRatePct: 18,
+      priceMarkupPct: 18,
+      shippingFeeKurus: 25000,
+      stockSafetyBuffer: 1,
+      prepTimeDays: 2,
+      shippingTemplate: "Rulo Halı Korumalı Kargo (15-30 Desi)",
+      skuPrefix: "TY-",
+      autoSyncStock: true,
+      autoSyncPrice: true,
+      onlyPublishedProducts: true,
+      syncedProductCount: 0,
+    },
+    {
+      platform: "hepsiburada",
+      displayName: "Hepsiburada",
+      subtitle: "Hepsiburada Merchant Ev Tekstili & Halı Mağaza Bağlantısı",
+      accentHex: "#ff6000",
+      sellerIdLabel: "Merchant ID (Mağaza Kodu)",
+      apiKeyLabel: "Entegrasyon Kullanıcı / Servis Key",
+      apiSecretLabel: "Servis Şifresi (API Secret)",
+      isConnected: false,
+      isActive: false,
+      storeTitle: "Halıcı",
+      sellerId: "",
+      apiKey: "",
+      apiSecret: "",
+      commissionRatePct: 18,
+      priceMarkupPct: 17,
+      shippingFeeKurus: 25000,
+      stockSafetyBuffer: 1,
+      prepTimeDays: 2,
+      shippingTemplate: "HepsiJET Büyük Boy / Rulo Halı",
+      skuPrefix: "HB-",
+      autoSyncStock: true,
+      autoSyncPrice: true,
+      onlyPublishedProducts: true,
+      syncedProductCount: 0,
+    },
+    {
+      platform: "n11",
+      displayName: "N11",
+      subtitle: "N11 Mağaza SOAP/REST Halı & Kilim Katalog Bağlantısı",
+      accentHex: "#9b5de5",
+      sellerIdLabel: "N11 Mağaza Kodu / Rumuz",
+      apiKeyLabel: "N11 App Key",
+      apiSecretLabel: "N11 App Secret",
+      isConnected: false,
+      isActive: false,
+      storeTitle: "Halıcı Mağaza",
+      sellerId: "",
+      apiKey: "",
+      apiSecret: "",
+      commissionRatePct: 15,
+      priceMarkupPct: 15,
+      shippingFeeKurus: 22000,
+      stockSafetyBuffer: 1,
+      prepTimeDays: 2,
+      shippingTemplate: "Standart Rulo Halı Teslimat Şablonu",
+      skuPrefix: "N11-",
+      autoSyncStock: true,
+      autoSyncPrice: true,
+      onlyPublishedProducts: true,
+      syncedProductCount: 0,
+    },
+    {
+      platform: "amazon_tr",
+      displayName: "Amazon Türkiye",
+      subtitle: "Amazon.com.tr Seller Central SP-API Halı Koleksiyonu",
+      accentHex: "#ff9900",
+      sellerIdLabel: "Satıcı Kimliği (Seller ID)",
+      apiKeyLabel: "LWA Client ID",
+      apiSecretLabel: "LWA Client Secret / Refresh Token",
+      isConnected: false,
+      isActive: false,
+      storeTitle: "Halıcı TR",
+      sellerId: "",
+      apiKey: "",
+      apiSecret: "",
+      commissionRatePct: 15,
+      priceMarkupPct: 14,
+      shippingFeeKurus: 20000,
+      stockSafetyBuffer: 1,
+      prepTimeDays: 2,
+      shippingTemplate: "Amazon Kolay Gönderi — Halı",
+      skuPrefix: "AMZ-",
+      autoSyncStock: true,
+      autoSyncPrice: false,
+      onlyPublishedProducts: true,
+      syncedProductCount: 0,
+    },
+    {
+      platform: "ciceksepeti",
+      displayName: "ÇiçekSepeti",
+      subtitle: "ÇiçekSepeti Ev & Yaşam Dekoratif Halı Pazaryeri",
+      accentHex: "#38bdf8",
+      sellerIdLabel: "Tedarikçi / Mağaza ID",
+      apiKeyLabel: "API Anahtarı (x-api-key)",
+      apiSecretLabel: "Entegrasyon Gizli Anahtarı",
+      isConnected: false,
+      isActive: false,
+      storeTitle: "Halıcı Ev & Yaşam",
+      sellerId: "",
+      apiKey: "",
+      apiSecret: "",
+      commissionRatePct: 20,
+      priceMarkupPct: 20,
+      shippingFeeKurus: 24000,
+      stockSafetyBuffer: 2,
+      prepTimeDays: 3,
+      shippingTemplate: "Kargo Alıcı / Satıcı Rulo Şablonu",
+      skuPrefix: "CS-",
+      autoSyncStock: true,
+      autoSyncPrice: true,
+      onlyPublishedProducts: true,
+      syncedProductCount: 0,
+    },
+  ];
+}
 
 function buildInitialSeed(): LocalStoreDatabase {
   const nowIso = new Date().toISOString();
@@ -238,8 +380,25 @@ function buildInitialSeed(): LocalStoreDatabase {
     movements,
     sales,
     expenses,
+    marketplaces: buildDefaultMarketplaces(),
     auditLogs,
   };
+}
+
+interface DbMemoryCache {
+  mtimeMs: number;
+  data: LocalStoreDatabase;
+}
+
+const globalForDb = globalThis as unknown as {
+  __haliciDbCache?: DbMemoryCache;
+};
+
+function ensureHydrated(db: LocalStoreDatabase): LocalStoreDatabase {
+  if (!Array.isArray(db.marketplaces) || db.marketplaces.length === 0) {
+    db.marketplaces = buildDefaultMarketplaces();
+  }
+  return db;
 }
 
 export function readLocalDb(): LocalStoreDatabase {
@@ -247,16 +406,30 @@ export function readLocalDb(): LocalStoreDatabase {
     const initial = buildInitialSeed();
     mkdirSync(DATA_DIR, { recursive: true });
     writeFileSync(DB_PATH, JSON.stringify(initial, null, 2), "utf8");
+    const mtimeMs = statSync(DB_PATH).mtimeMs;
+    globalForDb.__haliciDbCache = { mtimeMs, data: initial };
     return initial;
   }
 
   try {
+    const mtimeMs = statSync(DB_PATH).mtimeMs;
+    if (
+      globalForDb.__haliciDbCache &&
+      globalForDb.__haliciDbCache.mtimeMs === mtimeMs
+    ) {
+      return globalForDb.__haliciDbCache.data;
+    }
+
     const raw = readFileSync(DB_PATH, "utf8");
-    return JSON.parse(raw) as LocalStoreDatabase;
+    const parsed = ensureHydrated(JSON.parse(raw) as LocalStoreDatabase);
+    globalForDb.__haliciDbCache = { mtimeMs, data: parsed };
+    return parsed;
   } catch {
     const fallback = buildInitialSeed();
     mkdirSync(DATA_DIR, { recursive: true });
     writeFileSync(DB_PATH, JSON.stringify(fallback, null, 2), "utf8");
+    const mtimeMs = statSync(DB_PATH).mtimeMs;
+    globalForDb.__haliciDbCache = { mtimeMs, data: fallback };
     return fallback;
   }
 }
@@ -264,6 +437,8 @@ export function readLocalDb(): LocalStoreDatabase {
 export function writeLocalDb(db: LocalStoreDatabase): void {
   mkdirSync(DATA_DIR, { recursive: true });
   writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf8");
+  const mtimeMs = statSync(DB_PATH).mtimeMs;
+  globalForDb.__haliciDbCache = { mtimeMs, data: db };
 }
 
 export function mutateLocalDb<T>(

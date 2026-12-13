@@ -31,6 +31,7 @@ export interface ShopOverviewStats {
   hiddenVitrinCount: number;
   featuredVitrinCount: number;
   campaignProductCount: number;
+  connectedMarketplacesCount: number;
   lowStockProducts: AdminProduct[];
   outOfStockProducts: AdminProduct[];
   recentSales: SaleRecord[];
@@ -102,6 +103,8 @@ export async function getShopOverviewStats(): Promise<ShopOverviewStats> {
       (p) =>
         p.salePriceKurus !== undefined && p.salePriceKurus < p.priceKurus
     ).length,
+    connectedMarketplacesCount: db.marketplaces.filter((m) => m.isConnected)
+      .length,
     lowStockProducts: lowStockProducts.map((p) =>
       isOwner ? p : { ...p, costKurus: 0 }
     ),
