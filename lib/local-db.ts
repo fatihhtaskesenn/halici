@@ -5,6 +5,7 @@ import {
   statSync,
   writeFileSync,
 } from "fs";
+import os from "os";
 import path from "path";
 import { demoCategories, demoProducts } from "@/features/products/demo-data";
 import { hashPassword } from "@/lib/password";
@@ -21,7 +22,12 @@ import type {
   SupplierRecord,
 } from "@/types/admin";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+const IS_SERVERLESS_RUNTIME = Boolean(
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+const DATA_DIR = IS_SERVERLESS_RUNTIME
+  ? path.join(os.tmpdir(), "halici-data")
+  : path.join(process.cwd(), ".data");
 const DB_PATH = path.join(DATA_DIR, "halici-db.json");
 
 const RACK_PREFIXES = [
@@ -485,6 +491,16 @@ const globalForDb = globalThis as unknown as {
   __haliciDbCache?: DbMemoryCache;
 };
 
+function tryPersistToDisk(db: LocalStoreDatabase): number {
+  try {
+    mkdirSync(DATA_DIR, { recursive: true });
+    writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf8");
+    return statSync(DB_PATH).mtimeMs;
+  } catch {
+    return -1;
+  }
+}
+
 function ensureHydrated(db: LocalStoreDatabase): LocalStoreDatabase {
   let mutated = false;
   if (!Array.isArray(db.marketplaces) || db.marketplaces.length === 0) {
@@ -500,38 +516,36 @@ function ensureHydrated(db: LocalStoreDatabase): LocalStoreDatabase {
     mutated = true;
   }
   if (mutated) {
-    try {
-      mkdirSync(DATA_DIR, { recursive: true });
-      writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf8");
-    } catch {
-      // salt okunur ortamda bellek içi devam et
-    }
+    tryPersistToDisk(db);
   }
   return db;
 }
 
 export function readLocalDb(): LocalStoreDatabase {
-  if (!existsSync(DB_PATH)) {
-    const initial = buildInitialSeed();
-    mkdirSync(DATA_DIR, { recursive: true });
-    writeFileSync(DB_PATH, JSON.stringify(initial, null, 2), "utf8");
-    const mtimeMs = statSync(DB_PATH).mtimeMs;
-    globalForDb.__haliciDbCache = {
-      schemaRev: CACHE_SCHEMA_REV,
-      mtimeMs,
-      data: initial,
-    };
-    return initial;
+  const cached = globalForDb.__haliciDbCache;
+  if (cached && cached.schemaRev === CACHE_SCHEMA_REV && cached.mtimeMs === -1) {
+    return ensureHydrated(cached.data);
   }
 
   try {
+    if (!existsSync(DB_PATH)) {
+      const initial = buildInitialSeed();
+      const mtimeMs = tryPersistToDisk(initial);
+      globalForDb.__haliciDbCache = {
+        schemaRev: CACHE_SCHEMA_REV,
+        mtimeMs,
+        data: initial,
+      };
+      return initial;
+    }
+
     const mtimeMs = statSync(DB_PATH).mtimeMs;
     if (
-      globalForDb.__haliciDbCache &&
-      globalForDb.__haliciDbCache.schemaRev === CACHE_SCHEMA_REV &&
-      globalForDb.__haliciDbCache.mtimeMs === mtimeMs
+      cached &&
+      cached.schemaRev === CACHE_SCHEMA_REV &&
+      cached.mtimeMs === mtimeMs
     ) {
-      return ensureHydrated(globalForDb.__haliciDbCache.data);
+      return ensureHydrated(cached.data);
     }
 
     const raw = readFileSync(DB_PATH, "utf8");
@@ -545,9 +559,7 @@ export function readLocalDb(): LocalStoreDatabase {
     return parsed;
   } catch {
     const fallback = buildInitialSeed();
-    mkdirSync(DATA_DIR, { recursive: true });
-    writeFileSync(DB_PATH, JSON.stringify(fallback, null, 2), "utf8");
-    const mtimeMs = statSync(DB_PATH).mtimeMs;
+    const mtimeMs = tryPersistToDisk(fallback);
     globalForDb.__haliciDbCache = {
       schemaRev: CACHE_SCHEMA_REV,
       mtimeMs,
@@ -558,9 +570,7 @@ export function readLocalDb(): LocalStoreDatabase {
 }
 
 export function writeLocalDb(db: LocalStoreDatabase): void {
-  mkdirSync(DATA_DIR, { recursive: true });
-  writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf8");
-  const mtimeMs = statSync(DB_PATH).mtimeMs;
+  const mtimeMs = tryPersistToDisk(db);
   globalForDb.__haliciDbCache = {
     schemaRev: CACHE_SCHEMA_REV,
     mtimeMs,
