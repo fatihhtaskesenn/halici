@@ -13,6 +13,7 @@ import type { Category } from "@/types/product";
 interface ProductFormProps {
   product?: AdminProduct;
   categories: Category[];
+  supplierNames?: string[];
   isOwner: boolean;
 }
 
@@ -26,6 +27,7 @@ const labelCls =
 export function AdminProductForm({
   product,
   categories,
+  supplierNames = [],
   isOwner,
 }: ProductFormProps) {
   const [widthCm, setWidthCm] = useState(product?.widthCm ?? 160);
@@ -161,10 +163,18 @@ export function AdminProductForm({
             <input
               id="supplierName"
               name="supplierName"
+              list="registered-suppliers-list"
               defaultValue={product?.supplierName ?? ""}
               placeholder="Ör: Gaziantep Dokuma A.Ş."
               className={inputCls}
             />
+            {supplierNames.length > 0 && (
+              <datalist id="registered-suppliers-list">
+                {supplierNames.map((s) => (
+                  <option key={s} value={s} />
+                ))}
+              </datalist>
+            )}
           </div>
 
           <div>

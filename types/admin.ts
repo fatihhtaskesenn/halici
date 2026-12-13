@@ -168,6 +168,18 @@ export interface ExpenseRecord {
   createdAt: string;
 }
 
+export interface SupplierRecord {
+  id: string;
+  name: string;
+  contactName: string;
+  phone: string;
+  city: string;
+  notes: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface StaffMemberRecord {
   id: string;
   fullName: string;
@@ -226,5 +238,6 @@ export interface LocalStoreDatabase {
   expenses: ExpenseRecord[];
   marketplaces: MarketplaceConnection[];
   staffMembers: StaffMemberRecord[];
+  suppliers: SupplierRecord[];
   auditLogs: AuditLogRecord[];
 }

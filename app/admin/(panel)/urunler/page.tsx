@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { Archive, ArchiveRestore, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
+import { CategoryCrudPanel } from "@/components/admin/category-crud-panel";
+import { ProductRowActions } from "@/components/admin/product-row-actions";
 import { requireAdminUser } from "@/features/auth/session";
-import {
-  createCategoryAction,
-  toggleArchiveProductAction,
-} from "@/features/products/admin-actions";
 import {
   getAdminCategories,
   getAdminProducts,
@@ -238,28 +236,15 @@ export default async function AdminProductsPage({
                   </td>
 
                   <td className="px-4 py-3 text-right">
-                    <div className="inline-flex items-center gap-1.5">
-                      <Link
-                        href={`/admin/urunler/${p.id}`}
-                        className="border border-white/20 px-2.5 py-1 text-[11px] text-white hover:bg-white/10"
-                      >
-                        Düzenle
-                      </Link>
-                      <form action={toggleArchiveProductAction}>
-                        <input type="hidden" name="productId" value={p.id} />
-                        <button
-                          type="submit"
-                          title={p.isArchived ? "Arşivden çıkar" : "Arşivle"}
-                          className="border border-white/15 p-1 text-muted hover:text-white"
-                        >
-                          {p.isArchived ? (
-                            <ArchiveRestore aria-hidden className="size-3.5" />
-                          ) : (
-                            <Archive aria-hidden className="size-3.5" />
-                          )}
-                        </button>
-                      </form>
-                    </div>
+                    <ProductRowActions
+                      productId={p.id}
+                      sku={p.sku}
+                      priceKurus={p.priceKurus}
+                      stockQty={p.stockQty}
+                      rackLocation={p.rackLocation}
+                      isArchived={p.isArchived}
+                      isOwner={isOwner}
+                    />
                   </td>
                 </tr>
               );
@@ -268,34 +253,15 @@ export default async function AdminProductsPage({
         </table>
       </div>
 
-      {/* Hızlı Yeni Kategori Ekleme */}
-      <details className="border border-white/10 bg-[#1b2028] p-4 text-xs">
-        <summary className="cursor-pointer font-medium text-white">
-          + Yeni Halı Kategorisi Ekle ({categories.length} mevcut kategori)
-        </summary>
-        <form
-          action={createCategoryAction}
-          className="mt-4 grid gap-3 sm:grid-cols-3"
-        >
-          <input
-            name="name"
-            required
-            placeholder="Kategori adı (Ör: El Dokuma Halılar)"
-            className="border border-white/20 bg-[#14181f] px-3 py-2 text-xs text-white"
-          />
-          <input
-            name="description"
-            placeholder="Kısa kategori açıklaması"
-            className="border border-white/20 bg-[#14181f] px-3 py-2 text-xs text-white"
-          />
-          <button
-            type="submit"
-            className="bg-brand-600 px-4 py-2 text-xs font-medium text-white hover:bg-brand-700"
-          >
-            Kategoriyi Ekle
-          </button>
-        </form>
-      </details>
+      {/* Kategori CRUD Yönetimi */}
+      <CategoryCrudPanel
+        categories={categories.map((c) => ({
+          ...c,
+          productCount: products.filter((p) => p.categorySlug === c.slug)
+            .length,
+        }))}
+        isOwner={isOwner}
+      />
     </div>
   );
 }

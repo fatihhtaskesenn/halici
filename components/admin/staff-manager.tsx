@@ -7,6 +7,7 @@ import {
   EyeOff,
   KeyRound,
   PauseCircle,
+  Pencil,
   PlayCircle,
   Shield,
   Sparkles,
@@ -19,6 +20,7 @@ import {
   deleteStaffMemberAction,
   resetStaffPasswordAction,
   toggleStaffActiveAction,
+  updateStaffProfileAction,
   updateStaffRoleAction,
   type StaffActionResult,
 } from "@/features/staff/actions";
@@ -101,6 +103,55 @@ function PasswordResetRow({ staffId }: { staffId: string }) {
   );
 }
 
+function ProfileEditForm({
+  member,
+  onDone,
+}: {
+  member: SanitizedStaffMember;
+  onDone: () => void;
+}) {
+  const [state, action, pending] = useActionState(
+    async (prev: StaffActionResult, fd: FormData) => {
+      const res = await updateStaffProfileAction(prev, fd);
+      if (res.ok) onDone();
+      return res;
+    },
+    initialState
+  );
+
+  return (
+    <form action={action} className="space-y-2 py-4">
+      <input type="hidden" name="staffId" value={member.id} />
+      <div className="grid gap-2 sm:grid-cols-2">
+        <input name="fullName" required defaultValue={member.fullName} placeholder="Ad soyad" className={inputCls} />
+        <input name="email" type="email" required defaultValue={member.email} placeholder="E-posta" className={inputCls} />
+        <input name="phone" defaultValue={member.phone} placeholder="Telefon" className={inputCls} />
+        <input name="title" required defaultValue={member.title} list="staff-title-presets" placeholder="Görev / ünvan" className={inputCls} />
+        <input name="notes" defaultValue={member.notes} placeholder="Not" className={`${inputCls} sm:col-span-2`} />
+      </div>
+      <div className="flex items-center gap-2">
+        <button
+          type="submit"
+          disabled={pending}
+          className="bg-emerald-700 px-3 py-1.5 text-[11px] font-medium text-white hover:bg-emerald-600 disabled:opacity-50"
+        >
+          {pending ? "Kaydediliyor..." : "Profili Kaydet"}
+        </button>
+        <button
+          type="button"
+          onClick={onDone}
+          className="border border-white/15 px-2.5 py-1.5 text-[11px] text-fog hover:text-white"
+        >
+          İptal
+        </button>
+        {state.message && !state.ok && (
+          <span className="text-[11px] text-red-300">{state.message}</span>
+        )}
+      </div>
+    </form>
+  );
+}
+
 export function StaffManager({
   staffMembers,
   currentUserEmail,
@@ -115,6 +166,7 @@ export function StaffManager({
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(true);
   const [selectedRole, setSelectedRole] = useState<"staff" | "owner">("staff");
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const generateStrongPassword = () => {
     const num = Math.floor(1000 + Math.random() * 9000);
@@ -341,6 +393,16 @@ export function StaffManager({
             const isSelf =
               m.email.toLowerCase() === currentUserEmail.toLowerCase();
 
+            if (editingId === m.id) {
+              return (
+                <ProfileEditForm
+                  key={m.id}
+                  member={m}
+                  onDone={() => setEditingId(null)}
+                />
+              );
+            }
+
             return (
               <div
                 key={m.id}
@@ -424,6 +486,14 @@ export function StaffManager({
                 {/* Sağ İşlemler */}
                 <div className="flex flex-col items-start gap-2 sm:items-end">
                   <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setEditingId(m.id)}
+                      className="inline-flex items-center gap-1 border border-white/15 bg-white/[0.03] px-2.5 py-1 text-[11px] text-fog hover:bg-white/10 hover:text-white"
+                    >
+                      <Pencil aria-hidden className="size-3" />
+                      Profil
+                    </button>
                     <PasswordResetRow staffId={m.id} />
 
                     {!isSelf && (

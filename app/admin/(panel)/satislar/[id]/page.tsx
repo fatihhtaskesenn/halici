@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PrintReceiptButton } from "@/components/admin/print-receipt-button";
+import { SaleManagePanel } from "@/components/admin/sale-manage-panel";
 import { getAdminSaleById } from "@/features/sales/actions";
 import { getDynamicStoreSettings } from "@/features/settings/queries";
 import { formatCurrencyFromKurus, formatDateTR } from "@/lib/format";
@@ -38,6 +39,15 @@ export default async function AdminSaleReceiptPage({
         </Link>
         <PrintReceiptButton />
       </div>
+
+      <SaleManagePanel
+        saleId={sale.id}
+        status={sale.status}
+        customerName={sale.customerName}
+        customerPhone={sale.customerPhone}
+        note={sale.note}
+        paymentMethod={sale.paymentMethod}
+      />
 
       <div className="border border-white/15 bg-[#1b2028] p-7 text-xs print:border-stone-300 print:bg-white print:text-black">
         <div className="flex items-start justify-between border-b border-white/15 pb-5 print:border-stone-300">

@@ -18,6 +18,7 @@ import type {
   MarketplaceConnection,
   SaleRecord,
   StaffMemberRecord,
+  SupplierRecord,
 } from "@/types/admin";
 
 const DATA_DIR = path.join(process.cwd(), ".data");
@@ -169,6 +170,57 @@ export function buildDefaultMarketplaces(): MarketplaceConnection[] {
       autoSyncPrice: true,
       onlyPublishedProducts: true,
       syncedProductCount: 0,
+    },
+  ];
+}
+
+export function buildDefaultSuppliers(
+  nowIso = new Date().toISOString()
+): SupplierRecord[] {
+  return [
+    {
+      id: "sup-1",
+      name: "Gaziantep Dokuma A.Ş.",
+      contactName: "Mustafa Şahin",
+      phone: "+90 (342) 000 00 01",
+      city: "Gaziantep",
+      notes: "Salon halıları ve akrilik dokuma ana fabrika tedarikçisi.",
+      isActive: true,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    },
+    {
+      id: "sup-2",
+      name: "Anadolu Halı Atölyesi",
+      contactName: "Hasan Yıldız",
+      phone: "+90 (342) 000 00 02",
+      city: "Gaziantep",
+      notes: "Etnik kilim ve pamuk tabanlı düz dokuma koleksiyonları.",
+      isActive: true,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    },
+    {
+      id: "sup-3",
+      name: "İpek Yolu Tekstil",
+      contactName: "Selim Karaca",
+      phone: "+90 (352) 000 00 03",
+      city: "Kayseri",
+      notes: "Bambu-viskon parlak dokulu salon serileri.",
+      isActive: true,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    },
+    {
+      id: "sup-4",
+      name: "Merinos Toptan Dağıtım",
+      contactName: "Kemal Arslan",
+      phone: "+90 (342) 000 00 04",
+      city: "Gaziantep",
+      notes: "Koridor yollukları ve çocuk odası antialerjik seriler.",
+      isActive: true,
+      createdAt: nowIso,
+      updatedAt: nowIso,
     },
   ];
 }
@@ -416,11 +468,12 @@ function buildInitialSeed(): LocalStoreDatabase {
     expenses,
     marketplaces: buildDefaultMarketplaces(),
     staffMembers: buildDefaultStaffMembers(nowIso),
+    suppliers: buildDefaultSuppliers(nowIso),
     auditLogs,
   };
 }
 
-const CACHE_SCHEMA_REV = 3;
+const CACHE_SCHEMA_REV = 4;
 
 interface DbMemoryCache {
   schemaRev: number;
@@ -440,6 +493,10 @@ function ensureHydrated(db: LocalStoreDatabase): LocalStoreDatabase {
   }
   if (!Array.isArray(db.staffMembers) || db.staffMembers.length === 0) {
     db.staffMembers = buildDefaultStaffMembers();
+    mutated = true;
+  }
+  if (!Array.isArray(db.suppliers) || db.suppliers.length === 0) {
+    db.suppliers = buildDefaultSuppliers();
     mutated = true;
   }
   if (mutated) {

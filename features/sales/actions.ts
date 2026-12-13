@@ -264,6 +264,74 @@ export async function cancelOrReturnSaleAction(formData: FormData) {
   revalidatePath("/admin/finans");
 }
 
+const saleMetaSchema = z.object({
+  saleId: z.string().min(1),
+  customerName: z.string().trim().max(100),
+  customerPhone: z.string().trim().max(40),
+  note: z.string().trim().max(300),
+  paymentMethod: z.enum(["cash", "card", "transfer", "other"]),
+});
+
+/**
+ * Satış fişinin yalnızca müşteri / not / ödeme yöntemi bilgilerini günceller.
+ * Tutar, kalem ve maliyet snapshot'ları finansal bütünlük için değiştirilemez;
+ * hatalı tutar için iade/iptal yapıp yeni satış girilmelidir.
+ */
+export async function updateSaleMetaAction(
+  _prev: { ok: boolean; message: string },
+  formData: FormData
+): Promise<{ ok: boolean; message: string }> {
+  const user = await requireAdminUser();
+  const parsed = saleMetaSchema.safeParse({
+    saleId: formData.get("saleId") ?? "",
+    customerName: formData.get("customerName") ?? "",
+    customerPhone: formData.get("customerPhone") ?? "",
+    note: formData.get("note") ?? "",
+    paymentMethod: formData.get("paymentMethod") ?? "cash",
+  });
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: parsed.error.issues[0]?.message ?? "Fiş bilgileri geçersiz.",
+    };
+  }
+
+  const data = parsed.data;
+  const nowIso = new Date().toISOString();
+
+  const res = mutateLocalDb((db) => {
+    const sale = db.sales.find((s) => s.id === data.saleId);
+    if (!sale) return { ok: false, message: "Satış kaydı bulunamadı." };
+
+    sale.customerName = data.customerName;
+    sale.customerPhone = data.customerPhone;
+    sale.note = data.note;
+    sale.paymentMethod = data.paymentMethod;
+    sale.updatedAt = nowIso;
+
+    db.auditLogs.unshift({
+      id: `aud-${crypto.randomUUID()}`,
+      action: "SALE_META_UPDATE",
+      entityType: "sale",
+      entityId: sale.id,
+      summary: `${sale.receiptNo} müşteri/ödeme bilgileri güncellendi.`,
+      actorName: user.fullName,
+      createdAt: nowIso,
+    });
+
+    return { ok: true, message: `${sale.receiptNo} bilgileri güncellendi.` };
+  });
+
+  if (res.ok) {
+    revalidatePath("/admin/satislar");
+    revalidatePath(`/admin/satislar/${data.saleId}`);
+    revalidatePath("/admin/finans");
+    revalidatePath("/admin");
+  }
+  return res;
+}
+
 function sanitizeSaleForRole(sale: SaleRecord, isOwner: boolean): SaleRecord {
   if (isOwner) return sale;
   return {

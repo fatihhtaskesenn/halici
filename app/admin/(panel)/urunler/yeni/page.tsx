@@ -1,11 +1,13 @@
 import { AdminProductForm } from "@/components/admin/product-form";
 import { requireAdminUser } from "@/features/auth/session";
 import { getAdminCategories } from "@/features/products/admin-queries";
+import { getAdminSuppliers } from "@/features/suppliers/actions";
 
 export default async function AdminNewProductPage() {
-  const [user, categories] = await Promise.all([
+  const [user, categories, suppliers] = await Promise.all([
     requireAdminUser(),
     getAdminCategories(),
+    getAdminSuppliers(),
   ]);
 
   return (
@@ -21,6 +23,7 @@ export default async function AdminNewProductPage() {
 
       <AdminProductForm
         categories={categories}
+        supplierNames={suppliers.map((s) => s.name)}
         isOwner={user.role === "owner"}
       />
     </div>

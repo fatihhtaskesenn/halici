@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { InventoryMovementForm } from "@/components/admin/inventory-movement-form";
+import { MovementRowActions } from "@/components/admin/movement-row-actions";
+import { SupplierManager } from "@/components/admin/supplier-manager";
 import { requireAdminUser } from "@/features/auth/session";
 import { getInventoryMovements } from "@/features/inventory/actions";
 import { getAdminProducts } from "@/features/products/admin-queries";
+import { getAdminSuppliers } from "@/features/suppliers/actions";
 import {
   formatCurrencyFromKurus,
   formatDateTR,
@@ -24,10 +27,11 @@ export default async function AdminInventoryPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const [user, products, movements, params] = await Promise.all([
+  const [user, products, movements, suppliers, params] = await Promise.all([
     requireAdminUser(),
     getAdminProducts(),
     getInventoryMovements(80),
+    getAdminSuppliers(),
     searchParams,
   ]);
 
@@ -262,6 +266,7 @@ export default async function AdminInventoryPage({
                 <th className="py-2.5 text-right">Değişim</th>
                 <th className="py-2.5 text-right">Sonraki</th>
                 <th className="py-2.5 pl-4">Personel & Açıklama</th>
+                <th className="py-2.5 text-right">İşlem</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/10">
@@ -292,12 +297,27 @@ export default async function AdminInventoryPage({
                   <td className="py-2.5 pl-4 text-muted">
                     <span className="text-fog">{m.actorName}:</span> {m.note}
                   </td>
+                  <td className="py-2.5 text-right">
+                    <MovementRowActions
+                      movementId={m.id}
+                      note={m.note}
+                      canReverse={
+                        m.movementType !== "sale" &&
+                        !m.referenceSaleId &&
+                        !m.note.startsWith("[Geri alındı]") &&
+                        !m.note.startsWith("Hareket geri alma")
+                      }
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </section>
+
+      {/* Tedarikçi CRUD */}
+      <SupplierManager suppliers={suppliers} isOwner={isOwner} />
     </div>
   );
 }

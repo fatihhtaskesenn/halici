@@ -7,6 +7,7 @@ import {
   getAdminCategories,
   getAdminProductById,
 } from "@/features/products/admin-queries";
+import { getAdminSuppliers } from "@/features/suppliers/actions";
 
 type Params = Promise<{ id: string }>;
 
@@ -16,10 +17,11 @@ export default async function AdminEditProductPage({
   params: Params;
 }) {
   const { id } = await params;
-  const [user, product, categories] = await Promise.all([
+  const [user, product, categories, suppliers] = await Promise.all([
     requireAdminUser(),
     getAdminProductById(id),
     getAdminCategories(),
+    getAdminSuppliers(),
   ]);
 
   if (!product) notFound();
@@ -51,6 +53,7 @@ export default async function AdminEditProductPage({
       <AdminProductForm
         product={product}
         categories={categories}
+        supplierNames={suppliers.map((s) => s.name)}
         isOwner={user.role === "owner"}
       />
     </div>

@@ -1,15 +1,13 @@
 import Link from "next/link";
 import { AdminExpenseForm } from "@/components/admin/expense-form";
+import { ExpenseTable } from "@/components/admin/expense-table";
 import { requireOwnerUser } from "@/features/auth/session";
-import {
-  cancelExpenseAction,
-  getAdminExpenses,
-} from "@/features/expenses/actions";
+import { getAdminExpenses } from "@/features/expenses/actions";
 import {
   getFinancialReport,
   type ReportRange,
 } from "@/features/reports/queries";
-import { formatCurrencyFromKurus, formatDateTR } from "@/lib/format";
+import { formatCurrencyFromKurus } from "@/lib/format";
 
 const RANGES: { id: ReportRange; label: string }[] = [
   { id: "today", label: "Bugün" },
@@ -163,57 +161,7 @@ export default async function AdminFinancePage({
           Gider Kayıtları ({expenses.length})
         </h2>
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-xs">
-            <thead className="border-b border-white/10 text-[11px] text-muted uppercase">
-              <tr>
-                <th className="py-2.5">Tarih</th>
-                <th className="py-2.5">Kategori</th>
-                <th className="py-2.5">Açıklama</th>
-                <th className="py-2.5">Ödeme</th>
-                <th className="py-2.5 text-right">Tutar</th>
-                <th className="py-2.5 text-right">Durum / İşlem</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/10">
-              {expenses.map((exp) => (
-                <tr
-                  key={exp.id}
-                  className={exp.isCancelled ? "opacity-45" : ""}
-                >
-                  <td className="py-2.5 text-muted">
-                    {formatDateTR(exp.expenseDate)}
-                  </td>
-                  <td className="py-2.5 font-medium text-white">
-                    {exp.category}
-                  </td>
-                  <td className="py-2.5 text-fog">{exp.description}</td>
-                  <td className="py-2.5 text-muted">
-                    {PAYMENT_LABELS[exp.paymentMethod] ?? exp.paymentMethod}
-                  </td>
-                  <td className="py-2.5 text-right font-semibold text-white tabular-nums">
-                    {formatCurrencyFromKurus(exp.amountKurus)}
-                  </td>
-                  <td className="py-2.5 text-right">
-                    {exp.isCancelled ? (
-                      <span className="text-[11px] text-red-300">
-                        İptal Edildi
-                      </span>
-                    ) : (
-                      <form action={cancelExpenseAction}>
-                        <input type="hidden" name="expenseId" value={exp.id} />
-                        <button
-                          type="submit"
-                          className="border border-red-400/35 px-2.5 py-0.5 text-[11px] text-red-200 hover:bg-red-950/50"
-                        >
-                          İptal Et
-                        </button>
-                      </form>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ExpenseTable expenses={expenses} />
         </div>
       </section>
     </div>

@@ -144,3 +144,94 @@ export async function getInventoryMovements(
     .movements.slice(0, limit)
     .map((m) => (isOwner ? m : { ...m, unitCostKurus: undefined }));
 }
+
+function revalidateInventoryPaths() {
+  revalidatePath("/");
+  revalidatePath("/urunler");
+  revalidatePath("/admin");
+  revalidatePath("/admin/stok");
+  revalidatePath("/admin/urunler");
+  revalidatePath("/admin/vitrin");
+}
+
+/**
+ * Manuel stok hareketini geri alır. Geçmiş kayıt silinmez (izlenebilirlik);
+ * bunun yerine ters yönde bir "Düzeltme" hareketi oluşturulur ve orijinal
+ * hareket "geri alındı" olarak işaretlenir. Satış kaynaklı hareketler satış
+ * ekranından iade/iptal ile yönetilmelidir.
+ */
+export async function reverseInventoryMovementAction(formData: FormData) {
+  const user = await requireAdminUser();
+  const movementId = String(formData.get("movementId") ?? "");
+  if (!movementId) return;
+  const nowIso = new Date().toISOString();
+
+  mutateLocalDb((db) => {
+    const mov = db.movements.find((m) => m.id === movementId);
+    if (!mov || mov.movementType === "sale" || mov.referenceSaleId) return;
+    if (mov.note.startsWith("[Geri alındı]")) return;
+
+    const product = db.products.find((p) => p.id === mov.productId);
+    if (!product) return;
+
+    const prev = product.stockQty;
+    const next = prev - mov.deltaQty;
+    if (next < 0) return;
+
+    product.stockQty = next;
+    product.updatedAt = nowIso;
+    mov.note = `[Geri alındı] ${mov.note}`;
+
+    db.movements.unshift({
+      id: `mov-${crypto.randomUUID()}`,
+      productId: product.id,
+      productName: product.name,
+      productSku: product.sku,
+      movementType: "adjustment",
+      deltaQty: -mov.deltaQty,
+      previousQty: prev,
+      nextQty: next,
+      note: `Hareket geri alma (${mov.deltaQty > 0 ? `+${mov.deltaQty}` : mov.deltaQty} iptal)`,
+      actorName: user.fullName,
+      createdAt: nowIso,
+    });
+
+    db.auditLogs.unshift({
+      id: `aud-${crypto.randomUUID()}`,
+      action: "INVENTORY_REVERSE",
+      entityType: "product",
+      entityId: product.id,
+      summary: `${product.sku} stok hareketi geri alındı: ${prev} → ${next}`,
+      actorName: user.fullName,
+      createdAt: nowIso,
+    });
+  });
+
+  revalidateInventoryPaths();
+}
+
+export async function updateMovementNoteAction(formData: FormData) {
+  const user = await requireAdminUser();
+  const movementId = String(formData.get("movementId") ?? "");
+  const note = String(formData.get("note") ?? "").trim().slice(0, 240);
+  if (!movementId || note.length < 2) return;
+  const nowIso = new Date().toISOString();
+
+  mutateLocalDb((db) => {
+    const mov = db.movements.find((m) => m.id === movementId);
+    if (!mov) return;
+    const prefix = mov.note.startsWith("[Geri alındı]") ? "[Geri alındı] " : "";
+    mov.note = `${prefix}${note.replace(/^\[Geri alındı\]\s*/, "")}`;
+    db.auditLogs.unshift({
+      id: `aud-${crypto.randomUUID()}`,
+      action: "INVENTORY_NOTE_UPDATE",
+      entityType: "movement",
+      entityId: mov.id,
+      summary: `${mov.productSku} stok hareketi açıklaması güncellendi.`,
+      actorName: user.fullName,
+      createdAt: nowIso,
+    });
+  });
+
+  revalidatePath("/admin/stok");
+}

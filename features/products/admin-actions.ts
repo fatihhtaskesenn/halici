@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from "fs";
 import path from "path";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdminUser } from "@/features/auth/session";
+import { requireAdminUser, requireOwnerUser } from "@/features/auth/session";
 import { tlToKurus } from "@/lib/format";
 import { mutateLocalDb } from "@/lib/local-db";
 import type { AdminProduct } from "@/types/admin";
@@ -450,14 +450,190 @@ export async function toggleArchiveProductAction(formData: FormData) {
   revalidateAllCatalogPaths(slug);
 }
 
+export async function duplicateProductAction(formData: FormData) {
+  const user = await requireAdminUser();
+  const productId = String(formData.get("productId") ?? "");
+  if (!productId) return;
+  const nowIso = new Date().toISOString();
+
+  mutateLocalDb((db) => {
+    const src = db.products.find((p) => p.id === productId);
+    if (!src) return;
+
+    let copySku = `${src.sku}-KOPYA`;
+    let idx = 2;
+    while (db.products.some((p) => p.sku.toUpperCase() === copySku.toUpperCase())) {
+      copySku = `${src.sku}-KOPYA${idx++}`;
+    }
+
+    const baseSlug = slugifyTR(`${src.name}-${copySku}`) || `hali-${Date.now()}`;
+    let uniqueSlug = baseSlug;
+    let sIdx = 2;
+    while (db.products.some((p) => p.slug === uniqueSlug)) {
+      uniqueSlug = `${baseSlug}-${sIdx++}`;
+    }
+
+    const cloned: AdminProduct = {
+      ...src,
+      id: `prd-${crypto.randomUUID()}`,
+      slug: uniqueSlug,
+      sku: copySku,
+      barcode: "",
+      name: `${src.name} (Kopya)`,
+      stockQty: 0,
+      isPublished: false,
+      isFeatured: false,
+      isArchived: false,
+      images: [...src.images],
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    db.products.unshift(cloned);
+    db.auditLogs.unshift({
+      id: `aud-${crypto.randomUUID()}`,
+      action: "PRODUCT_DUPLICATE",
+      entityType: "product",
+      entityId: cloned.id,
+      summary: `${src.sku} kopyalanarak ${cloned.sku} oluşturuldu.`,
+      actorName: user.fullName,
+      createdAt: nowIso,
+    });
+  });
+
+  revalidateAllCatalogPaths();
+}
+
+export async function quickUpdateProductRowAction(formData: FormData) {
+  const user = await requireAdminUser();
+  const productId = String(formData.get("productId") ?? "");
+  const rawPrice = Number(
+    String(formData.get("priceTl") ?? "0").replace(",", ".")
+  );
+  const rawStock = Number(formData.get("stockQty") ?? 0);
+  const rackLocation = String(formData.get("rackLocation") ?? "")
+    .trim()
+    .slice(0, 80);
+
+  if (
+    !productId ||
+    !Number.isFinite(rawPrice) ||
+    rawPrice < 1 ||
+    !Number.isInteger(rawStock) ||
+    rawStock < 0
+  ) {
+    return;
+  }
+
+  let slug: string | undefined;
+  const nowIso = new Date().toISOString();
+
+  mutateLocalDb((db) => {
+    const product = db.products.find((p) => p.id === productId);
+    if (!product) return;
+    slug = product.slug;
+
+    const prevQty = product.stockQty;
+    product.priceKurus = tlToKurus(rawPrice);
+    if (
+      product.salePriceKurus !== undefined &&
+      product.salePriceKurus >= product.priceKurus
+    ) {
+      product.salePriceKurus = undefined;
+    }
+    product.stockQty = rawStock;
+    product.rackLocation = rackLocation;
+    product.updatedAt = nowIso;
+
+    if (prevQty !== rawStock) {
+      db.movements.unshift({
+        id: `mov-${crypto.randomUUID()}`,
+        productId: product.id,
+        productName: product.name,
+        productSku: product.sku,
+        movementType: "adjustment",
+        deltaQty: rawStock - prevQty,
+        previousQty: prevQty,
+        nextQty: rawStock,
+        note: "Katalog satır içi hızlı stok düzeltmesi",
+        actorName: user.fullName,
+        createdAt: nowIso,
+      });
+    }
+
+    db.auditLogs.unshift({
+      id: `aud-${crypto.randomUUID()}`,
+      action: "PRODUCT_QUICK_UPDATE",
+      entityType: "product",
+      entityId: product.id,
+      summary: `${product.sku} hızlı satır güncellemesi yapıldı (Stok: ${rawStock}).`,
+      actorName: user.fullName,
+      createdAt: nowIso,
+    });
+  });
+
+  revalidateAllCatalogPaths(slug);
+}
+
+export async function deleteProductAction(formData: FormData) {
+  const user = await requireOwnerUser();
+  const productId = String(formData.get("productId") ?? "");
+  if (!productId) return;
+
+  let slug: string | undefined;
+  const nowIso = new Date().toISOString();
+
+  mutateLocalDb((db) => {
+    const target = db.products.find((p) => p.id === productId);
+    if (!target) return;
+    slug = target.slug;
+
+    const usedInSales = db.sales.some((s) =>
+      s.items.some((it) => it.productId === productId)
+    );
+
+    if (usedInSales) {
+      // Master Rules §10 gereği geçmiş satışta kullanılan ürün finansal bütünlük için arşivlenir
+      target.isArchived = true;
+      target.isPublished = false;
+      target.updatedAt = nowIso;
+      db.auditLogs.unshift({
+        id: `aud-${crypto.randomUUID()}`,
+        action: "PRODUCT_SAFE_ARCHIVE",
+        entityType: "product",
+        entityId: target.id,
+        summary: `${target.sku} geçmiş satış fişlerinde bulunduğu için kalıcı silme yerine arşivlendi.`,
+        actorName: user.fullName,
+        createdAt: nowIso,
+      });
+      return;
+    }
+
+    db.products = db.products.filter((p) => p.id !== productId);
+    db.movements = db.movements.filter((m) => m.productId !== productId);
+    db.auditLogs.unshift({
+      id: `aud-${crypto.randomUUID()}`,
+      action: "PRODUCT_DELETE",
+      entityType: "product",
+      entityId: productId,
+      summary: `${target.sku} — ${target.name} kalıcı olarak silindi.`,
+      actorName: user.fullName,
+      createdAt: nowIso,
+    });
+  });
+
+  revalidateAllCatalogPaths(slug);
+}
+
 export async function createCategoryAction(formData: FormData) {
-  await requireAdminUser();
+  const user = await requireAdminUser();
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   if (name.length < 2) return;
 
   const slug = slugifyTR(name);
   if (!slug) return;
+  const nowIso = new Date().toISOString();
 
   mutateLocalDb((db) => {
     if (db.categories.some((c) => c.slug === slug)) return;
@@ -465,6 +641,73 @@ export async function createCategoryAction(formData: FormData) {
       slug,
       name: name.slice(0, 60),
       description: description.slice(0, 160),
+    });
+    db.auditLogs.unshift({
+      id: `aud-${crypto.randomUUID()}`,
+      action: "CATEGORY_CREATE",
+      entityType: "category",
+      entityId: slug,
+      summary: `${name} kategorisi eklendi.`,
+      actorName: user.fullName,
+      createdAt: nowIso,
+    });
+  });
+
+  revalidatePath(`/kategori/${slug}`);
+  revalidateAllCatalogPaths();
+}
+
+export async function updateCategoryAction(formData: FormData) {
+  const user = await requireAdminUser();
+  const slug = String(formData.get("slug") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  if (!slug || name.length < 2) return;
+  const nowIso = new Date().toISOString();
+
+  mutateLocalDb((db) => {
+    const cat = db.categories.find((c) => c.slug === slug);
+    if (!cat) return;
+    cat.name = name.slice(0, 60);
+    cat.description = description.slice(0, 160);
+    db.auditLogs.unshift({
+      id: `aud-${crypto.randomUUID()}`,
+      action: "CATEGORY_UPDATE",
+      entityType: "category",
+      entityId: slug,
+      summary: `${cat.name} kategorisi güncellendi.`,
+      actorName: user.fullName,
+      createdAt: nowIso,
+    });
+  });
+
+  revalidatePath(`/kategori/${slug}`);
+  revalidateAllCatalogPaths();
+}
+
+export async function deleteCategoryAction(formData: FormData) {
+  const user = await requireOwnerUser();
+  const slug = String(formData.get("slug") ?? "").trim();
+  if (!slug) return;
+  const nowIso = new Date().toISOString();
+
+  mutateLocalDb((db) => {
+    const hasProducts = db.products.some((p) => p.categorySlug === slug);
+    if (hasProducts) {
+      return;
+    }
+    const target = db.categories.find((c) => c.slug === slug);
+    if (!target) return;
+
+    db.categories = db.categories.filter((c) => c.slug !== slug);
+    db.auditLogs.unshift({
+      id: `aud-${crypto.randomUUID()}`,
+      action: "CATEGORY_DELETE",
+      entityType: "category",
+      entityId: slug,
+      summary: `${target.name} kategorisi silindi.`,
+      actorName: user.fullName,
+      createdAt: nowIso,
     });
   });
 

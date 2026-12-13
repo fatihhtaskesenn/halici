@@ -334,6 +334,77 @@ export async function resetStaffPasswordAction(
   return res;
 }
 
+const updateProfileSchema = z.object({
+  staffId: z.string().min(1),
+  fullName: z.string().trim().min(2, "Ad soyad en az 2 karakter olmalıdır.").max(80),
+  email: z.string().trim().toLowerCase().email("Geçerli bir e-posta girin.").max(120),
+  phone: z.string().trim().max(40),
+  title: z.string().trim().min(2, "Görev/ünvan girin.").max(60),
+  notes: z.string().trim().max(240),
+});
+
+export async function updateStaffProfileAction(
+  _prev: StaffActionResult,
+  formData: FormData
+): Promise<StaffActionResult> {
+  const actor = await requireOwnerUser();
+  const parsed = updateProfileSchema.safeParse({
+    staffId: formData.get("staffId") ?? "",
+    fullName: formData.get("fullName") ?? "",
+    email: formData.get("email") ?? "",
+    phone: formData.get("phone") ?? "",
+    title: formData.get("title") ?? "",
+    notes: formData.get("notes") ?? "",
+  });
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: parsed.error.issues[0]?.message ?? "Profil bilgileri geçersiz.",
+    };
+  }
+
+  const data = parsed.data;
+  const nowIso = new Date().toISOString();
+
+  const res = mutateLocalDb<StaffActionResult>((db) => {
+    const target = db.staffMembers.find((m) => m.id === data.staffId);
+    if (!target) return { ok: false, message: "Personel bulunamadı." };
+
+    const dup = db.staffMembers.some(
+      (m) => m.id !== target.id && m.email.toLowerCase() === data.email
+    );
+    if (dup) {
+      return { ok: false, message: "Bu e-posta başka bir personelde kayıtlı." };
+    }
+
+    target.fullName = data.fullName;
+    target.email = data.email;
+    target.phone = data.phone;
+    target.title = data.title;
+    target.notes = data.notes;
+    target.updatedAt = nowIso;
+
+    db.auditLogs.unshift({
+      id: `aud-${crypto.randomUUID()}`,
+      action: "STAFF_PROFILE_UPDATE",
+      entityType: "staff",
+      entityId: target.id,
+      summary: `${target.fullName} personel profili güncellendi.`,
+      actorName: actor.fullName,
+      createdAt: nowIso,
+    });
+
+    return { ok: true, message: `${target.fullName} profili güncellendi.` };
+  });
+
+  if (res.ok) {
+    revalidatePath("/admin/personel");
+    revalidatePath("/admin", "layout");
+  }
+  return res;
+}
+
 export async function deleteStaffMemberAction(formData: FormData) {
   const actor = await requireOwnerUser();
   const staffId = String(formData.get("staffId") ?? "");
