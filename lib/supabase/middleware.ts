@@ -28,7 +28,7 @@ export async function updateSupabaseSession(
   if (!isSupabaseConfigured()) {
     if (isProtectedAdminPath) {
       const devCookie = request.cookies.get("halici_admin_preview")?.value;
-      if (!devCookie || process.env.NODE_ENV === "production") {
+      if (!devCookie) {
         const loginUrl = request.nextUrl.clone();
         loginUrl.pathname = "/admin/giris";
         return NextResponse.redirect(loginUrl);
