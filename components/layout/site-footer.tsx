@@ -7,7 +7,7 @@ const link = "block text-sm text-fog transition-colors hover:text-white";
 export function SiteFooter({ config = storeConfig }: { config?: StoreConfig }) {
   return (
     <footer className="mt-20 border-t border-line bg-ink/80 pb-20 text-chalk backdrop-blur-sm sm:mt-28 md:pb-0">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:grid-cols-3 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12 lg:px-8">
         <div>
           <Link
             href="/"
@@ -50,6 +50,33 @@ export function SiteFooter({ config = storeConfig }: { config?: StoreConfig }) {
             <p className="text-muted">İletişim bilgileri yakında eklenecek.</p>
           )}
         </div>
+        <div className="space-y-3">
+          <a
+            href="https://stonecouper.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="StoneCouper — stonecouper.com"
+            className="inline-block transition-opacity hover:opacity-85"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/stonecouper-logo.png"
+              alt="StoneCouper"
+              className="h-14 w-auto object-contain opacity-95 sm:h-16"
+            />
+          </a>
+          <p className="text-sm leading-6 text-fog">
+            Bu sistem StoneCouper tarafından geliştirilmiştir.
+          </p>
+          <a
+            href="https://stonecouper.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block text-sm font-medium text-chalk/90 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-brand-500"
+          >
+            stonecouper.com
+          </a>
+        </div>
       </div>
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 py-5 text-xs text-muted sm:flex-row lg:px-8">
@@ -64,37 +91,6 @@ export function SiteFooter({ config = storeConfig }: { config?: StoreConfig }) {
               Yönetim
             </Link>
           </div>
-        </div>
-      </div>
-      <div className="border-t border-white/[0.06] bg-black/20">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 px-5 py-3.5 text-[11px] text-fog/80 lg:px-8">
-          <span>Bu sistem</span>
-          <a
-            href="https://stonecouper.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="StoneCouper — stonecouper.com"
-            className="inline-flex items-center transition-opacity hover:opacity-85"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/stonecouper-logo.png"
-              alt="StoneCouper"
-              className="h-5 w-auto object-contain sm:h-6"
-            />
-          </a>
-          <span>tarafından geliştirilmiştir.</span>
-          <span aria-hidden className="text-white/25">
-            ·
-          </span>
-          <a
-            href="https://stonecouper.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium tracking-wide text-chalk/85 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-brand-500"
-          >
-            stonecouper.com
-          </a>
         </div>
       </div>
     </footer>
