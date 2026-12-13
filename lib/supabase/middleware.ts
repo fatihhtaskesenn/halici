@@ -31,8 +31,11 @@ export async function updateSupabaseSession(
       if (!devCookie) {
         const loginUrl = request.nextUrl.clone();
         loginUrl.pathname = "/admin/giris";
-        return NextResponse.redirect(loginUrl);
+        const redirectRes = NextResponse.redirect(loginUrl);
+        redirectRes.headers.set("Cache-Control", "no-store, must-revalidate");
+        return redirectRes;
       }
+      response.headers.set("Cache-Control", "no-store, must-revalidate");
     }
     return response;
   }

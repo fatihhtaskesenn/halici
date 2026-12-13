@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
@@ -83,12 +83,18 @@ export async function loginAdminAction(
       }
     });
 
-    const token = signDevSessionPayload(member.role, member.id);
-    const cookieStore = await cookies();
+    const token = signDevSessionPayload(
+      member.role,
+      member.id,
+      member.fullName,
+      member.email
+    );
+    const [cookieStore, headerList] = await Promise.all([cookies(), headers()]);
+    const isHttps = headerList.get("x-forwarded-proto") === "https";
     cookieStore.set(DEV_SESSION_COOKIE, token, {
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
+      secure: isHttps,
       path: "/",
       maxAge: 12 * 60 * 60,
     });

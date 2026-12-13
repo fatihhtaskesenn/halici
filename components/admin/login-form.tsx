@@ -67,12 +67,16 @@ function RoleLoginCard({
               <Icon aria-hidden className="size-4" />
             </span>
             <div>
-              <h2 className="font-serif text-base text-white sm:text-lg">{title}</h2>
-              <p className="text-[10px] leading-snug text-fog sm:text-[11px]">{subtitle}</p>
+              <h2 className="font-serif text-base text-white sm:text-lg">
+                {title}
+              </h2>
+              <p className="text-[10px] leading-snug text-fog sm:text-[11px]">
+                {subtitle}
+              </p>
             </div>
           </div>
           {isSelected && (
-            <span className="shrink-0 border border-brand-500/40 bg-brand-700/20 px-1.5 py-0.5 text-[9px] font-medium tracking-wider text-brand-100 uppercase sm:px-2 sm:text-[10px]">
+            <span className="hidden shrink-0 border border-brand-500/40 bg-brand-700/20 px-2 py-0.5 text-[10px] font-medium tracking-wider text-brand-100 uppercase md:inline-block">
               Seçili
             </span>
           )}
@@ -97,7 +101,7 @@ function RoleLoginCard({
             placeholder={
               role === "owner" ? "yonetici@magaza.com" : "personel@magaza.com"
             }
-            className="w-full border border-white/20 bg-[#10141a] px-3 py-2 text-base text-white placeholder:text-muted focus:border-brand-500 focus:outline-none sm:py-2.5 sm:text-sm"
+            className="w-full border border-white/20 bg-[#10141a] px-3 py-2 text-sm text-white placeholder:text-muted focus:border-brand-500 focus:outline-none sm:py-2.5"
           />
         </div>
 
@@ -118,7 +122,7 @@ function RoleLoginCard({
               value={password}
               onFocus={onSelect}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full border border-white/20 bg-[#10141a] py-2 pr-10 pl-3 text-base text-white placeholder:text-muted focus:border-brand-500 focus:outline-none sm:py-2.5 sm:text-sm"
+              className="w-full border border-white/20 bg-[#10141a] py-2 pr-10 pl-3 text-sm text-white placeholder:text-muted focus:border-brand-500 focus:outline-none sm:py-2.5"
             />
             <button
               type="button"
@@ -174,26 +178,69 @@ export function AdminLoginForm({
   const [selectedRole, setSelectedRole] = useState<"owner" | "staff">("owner");
 
   return (
-    <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
-      <RoleLoginCard
-        role="owner"
-        title="Mağaza Sahibi"
-        subtitle="Tam yetki · Maliyet, ciro, personel & ayarlar"
-        defaultEmail={devPreviewEnabled ? defaultOwnerEmail : ""}
-        defaultPassword={devPreviewEnabled ? defaultPreviewPassword : ""}
-        isSelected={selectedRole === "owner"}
-        onSelect={() => setSelectedRole("owner")}
-      />
+    <div className="space-y-3">
+      {/* Mobil için kibar rol seçici sekme (yalnızca tek form gösterir) */}
+      <div
+        role="tablist"
+        aria-label="Giriş rolü seçimi"
+        className="grid grid-cols-2 gap-1.5 border border-white/10 bg-[#12161c] p-1 md:hidden"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={selectedRole === "owner"}
+          onClick={() => setSelectedRole("owner")}
+          className={`flex items-center justify-center gap-1.5 py-2 text-xs font-medium transition-colors ${
+            selectedRole === "owner"
+              ? "bg-brand-600 text-white"
+              : "text-fog hover:text-white"
+          }`}
+        >
+          <ShieldCheck aria-hidden className="size-3.5" />
+          Mağaza Sahibi
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={selectedRole === "staff"}
+          onClick={() => setSelectedRole("staff")}
+          className={`flex items-center justify-center gap-1.5 py-2 text-xs font-medium transition-colors ${
+            selectedRole === "staff"
+              ? "bg-white/15 text-white"
+              : "text-fog hover:text-white"
+          }`}
+        >
+          <UserCheck aria-hidden className="size-3.5" />
+          Satış Personeli
+        </button>
+      </div>
 
-      <RoleLoginCard
-        role="staff"
-        title="Satış Personeli"
-        subtitle="Mağaza içi POS satış, stok & halı kataloğu"
-        defaultEmail={devPreviewEnabled ? defaultStaffEmail : ""}
-        defaultPassword={devPreviewEnabled ? defaultPreviewPassword : ""}
-        isSelected={selectedRole === "staff"}
-        onSelect={() => setSelectedRole("staff")}
-      />
+      {/* Mobilde yalnızca seçili sekme kutusu, masaüstünde iki kutu yan yana */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className={selectedRole === "owner" ? "block" : "hidden md:block"}>
+          <RoleLoginCard
+            role="owner"
+            title="Mağaza Sahibi"
+            subtitle="Tam yetki · Maliyet, ciro, personel & ayarlar"
+            defaultEmail={devPreviewEnabled ? defaultOwnerEmail : ""}
+            defaultPassword={devPreviewEnabled ? defaultPreviewPassword : ""}
+            isSelected={selectedRole === "owner"}
+            onSelect={() => setSelectedRole("owner")}
+          />
+        </div>
+
+        <div className={selectedRole === "staff" ? "block" : "hidden md:block"}>
+          <RoleLoginCard
+            role="staff"
+            title="Satış Personeli"
+            subtitle="Mağaza içi POS satış, stok & halı kataloğu"
+            defaultEmail={devPreviewEnabled ? defaultStaffEmail : ""}
+            defaultPassword={devPreviewEnabled ? defaultPreviewPassword : ""}
+            isSelected={selectedRole === "staff"}
+            onSelect={() => setSelectedRole("staff")}
+          />
+        </div>
+      </div>
     </div>
   );
 }

@@ -27,21 +27,26 @@ export const DEV_PREVIEW_CREDENTIALS = {
 export interface VerifiedLocalSession {
   userId?: string;
   role: UserRole;
+  fullName?: string;
+  email?: string;
 }
 
 function getDevSigningKey(): string {
-  return crypto
-    .createHash("sha256")
-    .update(`${process.cwd()}::halici-local-dev-only`)
-    .digest("hex");
+  const secret =
+    process.env.AUTH_SECRET ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    "halici-preview-session-signing-key-2026";
+  return crypto.createHash("sha256").update(secret).digest("hex");
 }
 
 export function signDevSessionPayload(
   role: UserRole,
-  userId?: string
+  userId?: string,
+  fullName?: string,
+  email?: string
 ): string {
   const exp = Date.now() + 12 * 60 * 60 * 1000;
-  const payload = JSON.stringify({ userId, role, exp });
+  const payload = JSON.stringify({ userId, role, fullName, email, exp });
   const encoded = Buffer.from(payload, "utf8").toString("base64url");
   const sig = crypto
     .createHmac("sha256", getDevSigningKey())
@@ -76,13 +81,22 @@ export function verifyDevSessionToken(
   try {
     const parsed = JSON.parse(
       Buffer.from(encoded, "base64url").toString("utf8")
-    ) as { userId?: string; role?: string; exp?: number };
+    ) as {
+      userId?: string;
+      role?: string;
+      fullName?: string;
+      email?: string;
+      exp?: number;
+    };
 
     if (!parsed.exp || Date.now() > parsed.exp) return null;
     if (parsed.role === "owner" || parsed.role === "staff") {
       return {
         userId: typeof parsed.userId === "string" ? parsed.userId : undefined,
         role: parsed.role,
+        fullName:
+          typeof parsed.fullName === "string" ? parsed.fullName : undefined,
+        email: typeof parsed.email === "string" ? parsed.email : undefined,
       };
     }
     return null;
@@ -128,15 +142,30 @@ export async function getCurrentAdminUser(): Promise<AdminUser | null> {
       ? members.find((m) => m.id === session.userId)
       : members.find((m) => m.role === session.role && m.isActive);
 
-    if (!matchedMember || !matchedMember.isActive) {
-      return null;
+    if (matchedMember) {
+      if (!matchedMember.isActive) return null;
+      return {
+        id: matchedMember.id,
+        fullName: matchedMember.fullName,
+        email: matchedMember.email,
+        role: matchedMember.role,
+        isDemoPreview: true,
+      };
     }
 
+    // Sunucusuz (serverless) farklı bir örnekte yeni personel kaydı henüz yoksa
+    // imzalı token içindeki doğrulanmış kimlikle devam et
     return {
-      id: matchedMember.id,
-      fullName: matchedMember.fullName,
-      email: matchedMember.email,
-      role: matchedMember.role,
+      id: session.userId ?? `session-${session.role}`,
+      fullName:
+        session.fullName ??
+        (session.role === "owner" ? "Mağaza Sahibi" : "Satış Personeli"),
+      email:
+        session.email ??
+        (session.role === "owner"
+          ? DEV_PREVIEW_CREDENTIALS.ownerEmail
+          : DEV_PREVIEW_CREDENTIALS.staffEmail),
+      role: session.role,
       isDemoPreview: true,
     };
   }
