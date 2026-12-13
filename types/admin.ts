@@ -168,6 +168,28 @@ export interface ExpenseRecord {
   createdAt: string;
 }
 
+export interface StaffMemberRecord {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  title: string;
+  role: UserRole;
+  isActive: boolean;
+  /** Yalnızca sunucuda saklanır (scrypt$salt$hash); istemciye gönderilmez */
+  passwordHash: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+  lastLoginAt?: string;
+}
+
+export interface SanitizedStaffMember
+  extends Omit<StaffMemberRecord, "passwordHash"> {
+  completedSalesCount: number;
+  completedSalesRevenueKurus: KurusAmount;
+}
+
 export interface AuditLogRecord {
   id: string;
   action: string;
@@ -203,5 +225,6 @@ export interface LocalStoreDatabase {
   sales: SaleRecord[];
   expenses: ExpenseRecord[];
   marketplaces: MarketplaceConnection[];
+  staffMembers: StaffMemberRecord[];
   auditLogs: AuditLogRecord[];
 }

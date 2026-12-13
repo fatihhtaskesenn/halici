@@ -12,6 +12,7 @@ import {
   Settings,
   ShoppingBag,
   TrendingUp,
+  Users,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { logoutAdminAction } from "@/features/auth/actions";
@@ -65,6 +66,13 @@ const ADMIN_NAV: NavItem[] = [
     ownerOnly: true,
   },
   {
+    href: "/admin/personel",
+    label: "Satıcı & Personel",
+    shortLabel: "Personel",
+    icon: Users,
+    ownerOnly: true,
+  },
+  {
     href: "/admin/ayarlar",
     label: "Mağaza Ayarları",
     shortLabel: "Ayarlar",
@@ -92,50 +100,51 @@ export function AdminShell({
 
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
-      {/* Masaüstü Sol Menü */}
-      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-white/10 bg-[#171b22] lg:flex">
-        <div>
-          <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-            <Link href="/admin" aria-label="Yönetim ana sayfası">
-              <BrandLogo variant="header" inverted className="!h-12" />
-            </Link>
-            <span className="border border-brand-500/40 bg-brand-700/20 px-2 py-0.5 text-[10px] font-medium tracking-wider text-brand-100 uppercase">
-              Panel
-            </span>
-          </div>
-
-          <nav aria-label="Yönetim menüsü" className="space-y-1 p-3">
-            {visibleNav.map((item) => {
-              const active = isActive(item.href);
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  prefetch
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium transition-colors",
-                    active
-                      ? "border-l-2 border-brand-500 bg-white/[0.07] text-white"
-                      : "text-fog hover:bg-white/[0.04] hover:text-white"
-                  )}
-                >
-                  <Icon
-                    aria-hidden
-                    className={cn(
-                      "size-4 shrink-0",
-                      active ? "text-brand-500" : "text-muted"
-                    )}
-                  />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
+      {/* Masaüstü Sol Menü — Ekrana sabit (h-screen + sticky top-0), alt blok sayfa uzunluğuna göre oynamaz */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-white/10 bg-[#171b22] lg:sticky lg:top-0 lg:flex lg:h-screen">
+        <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-4">
+          <Link href="/admin" aria-label="Yönetim ana sayfası">
+            <BrandLogo variant="header" inverted className="!h-12" />
+          </Link>
+          <span className="border border-brand-500/40 bg-brand-700/20 px-2 py-0.5 text-[10px] font-medium tracking-wider text-brand-100 uppercase">
+            Panel
+          </span>
         </div>
 
-        <div className="space-y-3 border-t border-white/10 p-4">
+        <nav
+          aria-label="Yönetim menüsü"
+          className="flex-1 space-y-1 overflow-y-auto p-3"
+        >
+          {visibleNav.map((item) => {
+            const active = isActive(item.href);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                prefetch
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium transition-colors",
+                  active
+                    ? "border-l-2 border-brand-500 bg-white/[0.07] text-white"
+                    : "text-fog hover:bg-white/[0.04] hover:text-white"
+                )}
+              >
+                <Icon
+                  aria-hidden
+                  className={cn(
+                    "size-4 shrink-0",
+                    active ? "text-brand-500" : "text-muted"
+                  )}
+                />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="shrink-0 space-y-3 border-t border-white/10 bg-[#171b22] p-4">
           <Link
             href="/"
             target="_blank"

@@ -7,6 +7,7 @@ import {
 } from "fs";
 import path from "path";
 import { demoCategories, demoProducts } from "@/features/products/demo-data";
+import { hashPassword } from "@/lib/password";
 import { storeConfig } from "@/lib/store-config";
 import type {
   AdminProduct,
@@ -16,6 +17,7 @@ import type {
   LocalStoreDatabase,
   MarketplaceConnection,
   SaleRecord,
+  StaffMemberRecord,
 } from "@/types/admin";
 
 const DATA_DIR = path.join(process.cwd(), ".data");
@@ -167,6 +169,38 @@ export function buildDefaultMarketplaces(): MarketplaceConnection[] {
       autoSyncPrice: true,
       onlyPublishedProducts: true,
       syncedProductCount: 0,
+    },
+  ];
+}
+
+export function buildDefaultStaffMembers(nowIso = new Date().toISOString()): StaffMemberRecord[] {
+  const defaultHash = hashPassword("Halici2026!Demo");
+  return [
+    {
+      id: "staff-owner-1",
+      fullName: "Mağaza Sahibi",
+      email: "yonetici@halici.local",
+      phone: "",
+      title: "Mağaza Sahibi & Yönetici",
+      role: "owner",
+      isActive: true,
+      passwordHash: defaultHash,
+      notes: "Tam yetkili ana mağaza yöneticisi hesabı.",
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    },
+    {
+      id: "staff-seller-1",
+      fullName: "Satış Personeli",
+      email: "personel@halici.local",
+      phone: "",
+      title: "Mağaza Satış Danışmanı",
+      role: "staff",
+      isActive: true,
+      passwordHash: defaultHash,
+      notes: "POS satış, stok hareketi ve halı katalog işlemleri için yetkili personel.",
+      createdAt: nowIso,
+      updatedAt: nowIso,
     },
   ];
 }
@@ -381,6 +415,7 @@ function buildInitialSeed(): LocalStoreDatabase {
     sales,
     expenses,
     marketplaces: buildDefaultMarketplaces(),
+    staffMembers: buildDefaultStaffMembers(nowIso),
     auditLogs,
   };
 }
@@ -395,8 +430,22 @@ const globalForDb = globalThis as unknown as {
 };
 
 function ensureHydrated(db: LocalStoreDatabase): LocalStoreDatabase {
+  let mutated = false;
   if (!Array.isArray(db.marketplaces) || db.marketplaces.length === 0) {
     db.marketplaces = buildDefaultMarketplaces();
+    mutated = true;
+  }
+  if (!Array.isArray(db.staffMembers) || db.staffMembers.length === 0) {
+    db.staffMembers = buildDefaultStaffMembers();
+    mutated = true;
+  }
+  if (mutated) {
+    try {
+      mkdirSync(DATA_DIR, { recursive: true });
+      writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf8");
+    } catch {
+      // salt okunur ortamda bellek içi devam et
+    }
   }
   return db;
 }

@@ -4,18 +4,23 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
-  DEV_PREVIEW_CREDENTIALS,
   DEV_SESSION_COOKIE,
   isDevPreviewAuthEnabled,
   signDevSessionPayload,
 } from "@/features/auth/session";
 import { isSupabaseConfigured } from "@/lib/env";
+import { mutateLocalDb, readLocalDb } from "@/lib/local-db";
+import { verifyPassword } from "@/lib/password";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const loginSchema = z.object({
-  email: z.string().trim().email("Geçerli bir e-posta adresi girin.").max(120),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email("Geçerli bir e-posta adresi girin.")
+    .max(120),
   password: z.string().min(6, "Şifre en az 6 karakter olmalıdır.").max(128),
-  previewRole: z.enum(["owner", "staff"]).optional(),
 });
 
 export interface AuthActionState {
@@ -29,7 +34,6 @@ export async function loginAdminAction(
   const parsed = loginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
-    previewRole: formData.get("previewRole") || undefined,
   });
 
   if (!parsed.success) {
@@ -38,7 +42,7 @@ export async function loginAdminAction(
     };
   }
 
-  const { email, password, previewRole } = parsed.data;
+  const { email, password } = parsed.data;
 
   if (isSupabaseConfigured()) {
     const supabase = await createSupabaseServerClient();
@@ -53,24 +57,33 @@ export async function loginAdminAction(
   }
 
   if (isDevPreviewAuthEnabled()) {
-    const isValidPreviewPass =
-      password === DEV_PREVIEW_CREDENTIALS.previewPasscode;
-    const isKnownEmail =
-      email === DEV_PREVIEW_CREDENTIALS.ownerEmail ||
-      email === DEV_PREVIEW_CREDENTIALS.staffEmail;
+    const db = readLocalDb();
+    const member = db.staffMembers.find(
+      (m) => m.email.toLowerCase() === email.toLowerCase()
+    );
 
-    if (!isValidPreviewPass || !isKnownEmail) {
+    if (!member || !verifyPassword(password, member.passwordHash)) {
       return {
-        error:
-          "Yerel önizleme bilgileri eşleşmedi. Ön tanımlı bilgileri kullanın veya .env.local ile Supabase Auth bağlayın.",
+        error: "E-posta adresi veya şifre hatalı.",
       };
     }
 
-    const role =
-      previewRole ??
-      (email === DEV_PREVIEW_CREDENTIALS.staffEmail ? "staff" : "owner");
+    if (!member.isActive) {
+      return {
+        error:
+          "Bu personel hesabı pasif durumdadır. Mağaza sahibi ile iletişime geçin.",
+      };
+    }
 
-    const token = signDevSessionPayload(role);
+    const nowIso = new Date().toISOString();
+    mutateLocalDb((draft) => {
+      const target = draft.staffMembers.find((m) => m.id === member.id);
+      if (target) {
+        target.lastLoginAt = nowIso;
+      }
+    });
+
+    const token = signDevSessionPayload(member.role, member.id);
     const cookieStore = await cookies();
     cookieStore.set(DEV_SESSION_COOKIE, token, {
       httpOnly: true,

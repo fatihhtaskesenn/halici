@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/lib/env";
+import { readLocalDb } from "@/lib/local-db";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { AdminUser } from "@/types/admin";
 import type { UserRole } from "@/types/common";
@@ -9,9 +10,9 @@ import type { UserRole } from "@/types/common";
 export const DEV_SESSION_COOKIE = "halici_admin_preview";
 
 /**
- * Yerel geliştirme önizleme girişi YALNIZCA production dışında ve Supabase henüz
+ * Yerel geliştirme oturum sistemi YALNIZCA production dışında ve Supabase henüz
  * bağlanmadığında aktiftir. Canlı yayında (NODE_ENV === "production") ve Supabase
- * tanımlandığında kesin olarak devre dışıdır; hiçbir sabit şifre kabul edilmez.
+ * tanımlandığında kesin olarak devre dışıdır.
  */
 export function isDevPreviewAuthEnabled(): boolean {
   return process.env.NODE_ENV !== "production" && !isSupabaseConfigured();
@@ -23,6 +24,11 @@ export const DEV_PREVIEW_CREDENTIALS = {
   previewPasscode: "Halici2026!Demo",
 } as const;
 
+export interface VerifiedLocalSession {
+  userId?: string;
+  role: UserRole;
+}
+
 function getDevSigningKey(): string {
   return crypto
     .createHash("sha256")
@@ -30,9 +36,12 @@ function getDevSigningKey(): string {
     .digest("hex");
 }
 
-export function signDevSessionPayload(role: UserRole): string {
+export function signDevSessionPayload(
+  role: UserRole,
+  userId?: string
+): string {
   const exp = Date.now() + 12 * 60 * 60 * 1000;
-  const payload = JSON.stringify({ role, exp });
+  const payload = JSON.stringify({ userId, role, exp });
   const encoded = Buffer.from(payload, "utf8").toString("base64url");
   const sig = crypto
     .createHmac("sha256", getDevSigningKey())
@@ -41,7 +50,9 @@ export function signDevSessionPayload(role: UserRole): string {
   return `${encoded}.${sig}`;
 }
 
-export function verifyDevSessionToken(token: string | undefined): UserRole | null {
+export function verifyDevSessionToken(
+  token: string | undefined
+): VerifiedLocalSession | null {
   if (!isDevPreviewAuthEnabled() || !token) return null;
   const parts = token.split(".");
   if (parts.length !== 2) return null;
@@ -55,18 +66,24 @@ export function verifyDevSessionToken(token: string | undefined): UserRole | nul
 
   const sigBuf = Buffer.from(sig);
   const expBuf = Buffer.from(expectedSig);
-  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+  if (
+    sigBuf.length !== expBuf.length ||
+    !crypto.timingSafeEqual(sigBuf, expBuf)
+  ) {
     return null;
   }
 
   try {
     const parsed = JSON.parse(
       Buffer.from(encoded, "base64url").toString("utf8")
-    ) as { role?: string; exp?: number };
+    ) as { userId?: string; role?: string; exp?: number };
 
     if (!parsed.exp || Date.now() > parsed.exp) return null;
     if (parsed.role === "owner" || parsed.role === "staff") {
-      return parsed.role;
+      return {
+        userId: typeof parsed.userId === "string" ? parsed.userId : undefined,
+        role: parsed.role,
+      };
     }
     return null;
   } catch {
@@ -91,8 +108,7 @@ export async function getCurrentAdminUser(): Promise<AdminUser | null> {
           user.email ||
           "Yönetici",
         email: user.email ?? "",
-        role:
-          user.user_metadata?.role === "staff" ? "staff" : "owner",
+        role: user.user_metadata?.role === "staff" ? "staff" : "owner",
         isDemoPreview: false,
       };
     } catch {
@@ -103,20 +119,23 @@ export async function getCurrentAdminUser(): Promise<AdminUser | null> {
   if (isDevPreviewAuthEnabled()) {
     const cookieStore = await cookies();
     const raw = cookieStore.get(DEV_SESSION_COOKIE)?.value;
-    const role = verifyDevSessionToken(raw);
-    if (!role) return null;
+    const session = verifyDevSessionToken(raw);
+    if (!session) return null;
+
+    const db = readLocalDb();
+    const matchedMember = session.userId
+      ? db.staffMembers.find((m) => m.id === session.userId)
+      : db.staffMembers.find((m) => m.role === session.role && m.isActive);
+
+    if (!matchedMember || !matchedMember.isActive) {
+      return null;
+    }
 
     return {
-      id: role === "owner" ? "dev-owner" : "dev-staff",
-      fullName:
-        role === "owner"
-          ? "Mağaza Sahibi (Önizleme)"
-          : "Satış Personeli (Önizleme)",
-      email:
-        role === "owner"
-          ? DEV_PREVIEW_CREDENTIALS.ownerEmail
-          : DEV_PREVIEW_CREDENTIALS.staffEmail,
-      role,
+      id: matchedMember.id,
+      fullName: matchedMember.fullName,
+      email: matchedMember.email,
+      role: matchedMember.role,
       isDemoPreview: true,
     };
   }

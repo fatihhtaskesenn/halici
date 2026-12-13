@@ -82,7 +82,6 @@ export function AdminLoginForm({
               </span>
             </button>
           </div>
-          <input type="hidden" name="previewRole" value={role} />
         </div>
       )}
 
