@@ -1,11 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Eye, EyeOff, Lock, ShieldCheck, UserCheck } from "lucide-react";
-import {
-  loginAdminAction,
-  type AuthActionState,
-} from "@/features/auth/actions";
 
 interface LoginFormProps {
   devPreviewEnabled: boolean;
@@ -13,8 +9,6 @@ interface LoginFormProps {
   defaultStaffEmail: string;
   defaultPreviewPassword: string;
 }
-
-const initialState: AuthActionState = {};
 
 function RoleLoginCard({
   role,
@@ -36,17 +30,47 @@ function RoleLoginCard({
   const [email, setEmail] = useState(defaultEmail);
   const [password, setPassword] = useState(defaultPassword);
   const [showPassword, setShowPassword] = useState(false);
-
-  const [state, formAction, isPending] = useActionState(
-    loginAdminAction,
-    initialState
-  );
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, setIsPending] = useState(false);
 
   const Icon = role === "owner" ? ShieldCheck : UserCheck;
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setIsPending(true);
+
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok) {
+        setError(data.error ?? "Giriş yapılamadı. Lütfen tekrar deneyin.");
+        setIsPending(false);
+        return;
+      }
+
+      // Çerezin tüm sonraki rota geçişlerinde tarayıcı tarafından gönderilmesi
+      // ve istemci router önbelleğinin temizlenmesi için tam sayfa yönlendirmesi
+      window.location.assign("/admin");
+    } catch {
+      setError("Sunucuya bağlanılamadı. Lütfen tekrar deneyin.");
+      setIsPending(false);
+    }
+  };
+
   return (
     <form
-      action={formAction}
+      onSubmit={handleSubmit}
       onClick={onSelect}
       className={`flex flex-col justify-between space-y-3 border p-4 transition-all sm:space-y-4 sm:p-5 ${
         isSelected
@@ -139,12 +163,12 @@ function RoleLoginCard({
           </div>
         </div>
 
-        {state.error && (
+        {error && (
           <div
             role="alert"
             className="border border-red-400/40 bg-red-950/40 p-2.5 text-xs leading-5 text-red-200"
           >
-            {state.error}
+            {error}
           </div>
         )}
       </div>
