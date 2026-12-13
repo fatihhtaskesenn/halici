@@ -66,6 +66,37 @@ export function SiteFooter({ config = storeConfig }: { config?: StoreConfig }) {
           </div>
         </div>
       </div>
+      <div className="border-t border-white/[0.06] bg-black/20">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 px-5 py-3.5 text-[11px] text-fog/80 lg:px-8">
+          <span>Bu sistem</span>
+          <a
+            href="https://stonecouper.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="StoneCouper — stonecouper.com"
+            className="inline-flex items-center transition-opacity hover:opacity-85"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/stonecouper-logo.png"
+              alt="StoneCouper"
+              className="h-5 w-auto object-contain sm:h-6"
+            />
+          </a>
+          <span>tarafından geliştirilmiştir.</span>
+          <span aria-hidden className="text-white/25">
+            ·
+          </span>
+          <a
+            href="https://stonecouper.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium tracking-wide text-chalk/85 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-brand-500"
+          >
+            stonecouper.com
+          </a>
+        </div>
+      </div>
     </footer>
   );
 }
