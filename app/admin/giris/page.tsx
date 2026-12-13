@@ -18,8 +18,8 @@ export default async function AdminLoginPage() {
   const devPreview = isDevPreviewAuthEnabled();
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md border border-white/12 bg-[#1b2028] p-7 shadow-2xl sm:p-9">
+    <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <div className="w-full max-w-3xl border border-white/12 bg-[#1b2028] p-6 shadow-2xl sm:p-9">
         <div className="flex flex-col items-center text-center">
           <BrandLogo variant="header" inverted />
           <h1 className="mt-5 font-serif text-2xl text-white">

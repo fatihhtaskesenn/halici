@@ -29,16 +29,16 @@ export default async function ContactPage() {
         breadcrumbs={[{ label: "Ana Sayfa", href: "/" }, { label: "İletişim" }]}
       />
 
-      <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
-        <div className="grid gap-8 lg:grid-cols-3">
-          <Reveal className="border border-line bg-sand/55 p-8">
-            <div className="flex items-center gap-3 text-brand-500">
-              <MapPin aria-hidden className="size-5" />
-              <span className="text-[11px] font-medium tracking-[0.2em] uppercase">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-5 sm:py-16 lg:px-8 lg:py-24">
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 lg:gap-8">
+          <Reveal className="border border-line bg-sand/55 p-4 sm:p-8">
+            <div className="flex items-center gap-2 text-brand-500 sm:gap-3">
+              <MapPin aria-hidden className="size-4 sm:size-5" />
+              <span className="text-[10px] font-medium tracking-[0.16em] uppercase sm:text-[11px] sm:tracking-[0.2em]">
                 Mağaza Adresi
               </span>
             </div>
-            <h2 className="mt-4 font-serif text-2xl text-chalk">
+            <h2 className="mt-3 font-serif text-lg text-chalk sm:mt-4 sm:text-2xl">
               Fiziksel Mağaza
             </h2>
             {storeConfig.address ? (
@@ -68,15 +68,15 @@ export default async function ContactPage() {
 
           <Reveal
             delay={110}
-            className="border border-white/20 bg-white/[0.04] p-8 backdrop-blur-xs"
+            className="border border-white/20 bg-white/[0.04] p-4 backdrop-blur-xs sm:p-8"
           >
-            <div className="flex items-center gap-3 text-brand-500">
-              <MessageCircle aria-hidden className="size-5" />
-              <span className="text-[11px] font-medium tracking-[0.2em] uppercase">
+            <div className="flex items-center gap-2 text-brand-500 sm:gap-3">
+              <MessageCircle aria-hidden className="size-4 sm:size-5" />
+              <span className="text-[10px] font-medium tracking-[0.16em] uppercase sm:text-[11px] sm:tracking-[0.2em]">
                 Doğrudan İletişim
               </span>
             </div>
-            <h2 className="mt-4 font-serif text-2xl text-chalk">
+            <h2 className="mt-3 font-serif text-lg text-chalk sm:mt-4 sm:text-2xl">
               Telefon & WhatsApp
             </h2>
 
@@ -109,14 +109,17 @@ export default async function ContactPage() {
             </div>
           </Reveal>
 
-          <Reveal delay={220} className="border border-line bg-sand/55 p-8">
-            <div className="flex items-center gap-3 text-brand-500">
-              <Clock aria-hidden className="size-5" />
-              <span className="text-[11px] font-medium tracking-[0.2em] uppercase">
+          <Reveal
+            delay={220}
+            className="col-span-2 border border-line bg-sand/55 p-4 sm:p-8 lg:col-span-1"
+          >
+            <div className="flex items-center gap-2 text-brand-500 sm:gap-3">
+              <Clock aria-hidden className="size-4 sm:size-5" />
+              <span className="text-[10px] font-medium tracking-[0.16em] uppercase sm:text-[11px] sm:tracking-[0.2em]">
                 Ziyaret Saatleri
               </span>
             </div>
-            <h2 className="mt-4 font-serif text-2xl text-chalk">
+            <h2 className="mt-3 font-serif text-lg text-chalk sm:mt-4 sm:text-2xl">
               Çalışma Saatleri
             </h2>
             {storeConfig.workingHours.length > 0 ? (

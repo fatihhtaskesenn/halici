@@ -64,18 +64,18 @@ export default async function HomePage() {
             Evlerinize Renk Katan Halılar
           </h1>
           <div
-            className="rise mt-6 grid w-full grid-cols-1 gap-2.5 sm:mt-8 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-3"
+            className="rise mt-6 grid w-full grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-3"
             style={{ "--d": 350 } as React.CSSProperties}
           >
             <Link
               href="/urunler"
-              className="inline-flex min-h-[46px] items-center justify-center border border-white/85 bg-white/95 px-7 py-3.5 text-xs font-medium tracking-[0.2em] text-ink uppercase transition-colors duration-300 hover:bg-transparent hover:text-white"
+              className="inline-flex min-h-[44px] items-center justify-center border border-white/85 bg-white/95 px-3 py-3 text-center text-[11px] font-medium tracking-[0.14em] text-ink uppercase transition-colors duration-300 hover:bg-transparent hover:text-white sm:min-h-[46px] sm:px-7 sm:py-3.5 sm:text-xs sm:tracking-[0.2em]"
             >
               Halıları incele
             </Link>
             <Link
               href="/iletisim"
-              className="inline-flex min-h-[46px] items-center justify-center border border-white/45 bg-white/[0.06] px-7 py-3.5 text-xs font-medium tracking-[0.2em] text-white uppercase backdrop-blur-xs transition-colors duration-300 hover:border-white hover:bg-white/15"
+              className="inline-flex min-h-[44px] items-center justify-center border border-white/45 bg-white/[0.06] px-3 py-3 text-center text-[11px] font-medium tracking-[0.14em] text-white uppercase backdrop-blur-xs transition-colors duration-300 hover:border-white hover:bg-white/15 sm:min-h-[46px] sm:px-7 sm:py-3.5 sm:text-xs sm:tracking-[0.2em]"
             >
               Mağazayı ziyaret et
             </Link>
@@ -86,40 +86,43 @@ export default async function HomePage() {
       <DemoBanner />
 
       {/* KATEGORİLER */}
-      <section className="mx-auto max-w-7xl px-5 pt-20 lg:px-8">
-        <Reveal className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-5 sm:pt-20 lg:px-8">
+        <Reveal className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end sm:gap-3">
           <div>
             <p className="eyebrow">Koleksiyonlar</p>
-            <h2 className="mt-3 font-serif text-2xl tracking-tight text-chalk sm:text-3xl">
+            <h2 className="mt-2 font-serif text-xl tracking-tight text-chalk sm:mt-3 sm:text-3xl">
               Kategoriye göre keşfedin
             </h2>
           </div>
-          <p className="text-xs tracking-wide text-muted">
+          <p className="text-[11px] tracking-wide text-muted sm:text-xs">
             Aradığınız alana uygun halı seçkileri
           </p>
         </Reveal>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-8 sm:gap-4 lg:grid-cols-4">
           {categories.map((category, index) => (
             <li key={category.slug}>
               <Reveal delay={index * 70} className="h-full">
                 <Link
                   href={`/kategori/${category.slug}`}
-                  className="group flex h-full flex-col justify-between border border-line bg-white/[0.02] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-500/45 hover:bg-white/[0.045] sm:p-6"
+                  className="group flex h-full flex-col justify-between border border-line bg-white/[0.02] p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-500/45 hover:bg-white/[0.045] sm:p-6"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex size-10 items-center justify-center border border-white/10 bg-white/[0.03] text-brand-500 transition-colors duration-300 group-hover:border-brand-500/40 group-hover:text-brand-100">
-                      <CategoryIcon slug={category.slug} />
+                    <span className="inline-flex size-8 items-center justify-center border border-white/10 bg-white/[0.03] text-brand-500 transition-colors duration-300 group-hover:border-brand-500/40 group-hover:text-brand-100 sm:size-10">
+                      <CategoryIcon
+                        slug={category.slug}
+                        className="size-4 sm:size-5"
+                      />
                     </span>
                     <ArrowUpRight
                       aria-hidden
-                      className="size-4 text-muted transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-500"
+                      className="size-3.5 text-muted transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-500 sm:size-4"
                     />
                   </div>
-                  <div className="mt-6">
-                    <span className="block font-serif text-xl text-chalk transition-colors group-hover:text-white">
+                  <div className="mt-3.5 sm:mt-6">
+                    <span className="block font-serif text-base leading-snug text-chalk transition-colors group-hover:text-white sm:text-xl">
                       {category.name}
                     </span>
-                    <span className="mt-1.5 block text-xs leading-5 text-fog">
+                    <span className="mt-1 line-clamp-2 block text-[11px] leading-4 text-fog sm:mt-1.5 sm:line-clamp-none sm:text-xs sm:leading-5">
                       {category.description}
                     </span>
                   </div>
@@ -131,7 +134,7 @@ export default async function HomePage() {
       </section>
 
       {/* ÖNE ÇIKANLAR */}
-      <section className="mx-auto max-w-7xl px-5 pt-28 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-5 sm:pt-28 lg:px-8">
         <Reveal className="flex items-end justify-between gap-4">
           <div>
             <p className="eyebrow">Seçkimiz</p>
@@ -159,25 +162,30 @@ export default async function HomePage() {
       </section>
 
       {/* NASIL ÇALIŞIR */}
-      <section className="mt-28 border-y border-line bg-white/[0.025]">
-        <div className="mx-auto max-w-7xl px-5 py-24 lg:px-8">
+      <section className="mt-16 border-y border-line bg-white/[0.025] sm:mt-28">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-5 sm:py-24 lg:px-8">
           <Reveal>
             <p className="eyebrow">Nasıl ilerler?</p>
-            <h2 className="mt-4 max-w-xl font-serif text-4xl leading-tight tracking-tight text-chalk sm:text-5xl">
+            <h2 className="mt-3 max-w-xl font-serif text-2xl leading-tight tracking-tight text-chalk sm:mt-4 sm:text-5xl">
               Üç adımda halınıza ulaşın.
             </h2>
           </Reveal>
-          <ol className="mt-14 grid gap-10 md:grid-cols-3">
+          <ol className="mt-8 grid grid-cols-2 gap-4 sm:mt-14 sm:gap-10 md:grid-cols-3">
             {STEPS.map((step, index) => (
-              <li key={step.title}>
+              <li
+                key={step.title}
+                className={index === 2 ? "col-span-2 md:col-span-1" : ""}
+              >
                 <Reveal delay={index * 150}>
-                  <span className="font-serif text-6xl text-white/15">
+                  <span className="font-serif text-3xl text-white/15 sm:text-6xl">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <h3 className="mt-3 border-t border-line pt-4 font-serif text-2xl text-chalk">
+                  <h3 className="mt-2 border-t border-line pt-2.5 font-serif text-base text-chalk sm:mt-3 sm:pt-4 sm:text-2xl">
                     {step.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-fog">{step.text}</p>
+                  <p className="mt-1.5 text-xs leading-5 text-fog sm:mt-2 sm:text-sm sm:leading-6">
+                    {step.text}
+                  </p>
                 </Reveal>
               </li>
             ))}

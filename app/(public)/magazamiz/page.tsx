@@ -86,17 +86,20 @@ export default function AboutPage() {
               Neye önem veriyoruz?
             </h2>
           </Reveal>
-          <ol className="mt-12 grid gap-10 md:grid-cols-3">
+          <ol className="mt-8 grid grid-cols-2 gap-4 sm:mt-12 sm:gap-10 md:grid-cols-3">
             {PILLARS.map((item, index) => (
-              <li key={item.title}>
+              <li
+                key={item.title}
+                className={index === 2 ? "col-span-2 md:col-span-1" : ""}
+              >
                 <Reveal delay={index * 130}>
-                  <span className="font-serif text-5xl text-white/15">
+                  <span className="font-serif text-3xl text-white/15 sm:text-5xl">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <h3 className="mt-3 border-t border-line pt-4 font-serif text-2xl text-chalk">
+                  <h3 className="mt-2 border-t border-line pt-2.5 font-serif text-base text-chalk sm:mt-3 sm:pt-4 sm:text-2xl">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-fog">
+                  <p className="mt-1.5 text-xs leading-5 text-fog sm:mt-2 sm:text-sm sm:leading-6">
                     {item.text}
                   </p>
                 </Reveal>

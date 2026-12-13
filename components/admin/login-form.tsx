@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Lock, ShieldCheck, UserCheck } from "lucide-react";
 import {
   loginAdminAction,
   type AuthActionState,
@@ -16,19 +16,25 @@ interface LoginFormProps {
 
 const initialState: AuthActionState = {};
 
-export function AdminLoginForm({
-  devPreviewEnabled,
-  defaultOwnerEmail,
-  defaultStaffEmail,
-  defaultPreviewPassword,
-}: LoginFormProps) {
-  const [role, setRole] = useState<"owner" | "staff">("owner");
-  const [email, setEmail] = useState(
-    devPreviewEnabled ? defaultOwnerEmail : ""
-  );
-  const [password, setPassword] = useState(
-    devPreviewEnabled ? defaultPreviewPassword : ""
-  );
+function RoleLoginCard({
+  role,
+  title,
+  subtitle,
+  defaultEmail,
+  defaultPassword,
+  isSelected,
+  onSelect,
+}: {
+  role: "owner" | "staff";
+  title: string;
+  subtitle: string;
+  defaultEmail: string;
+  defaultPassword: string;
+  isSelected: boolean;
+  onSelect: () => void;
+}) {
+  const [email, setEmail] = useState(defaultEmail);
+  const [password, setPassword] = useState(defaultPassword);
   const [showPassword, setShowPassword] = useState(false);
 
   const [state, formAction, isPending] = useActionState(
@@ -36,125 +42,158 @@ export function AdminLoginForm({
     initialState
   );
 
-  const handleRoleSwitch = (nextRole: "owner" | "staff") => {
-    setRole(nextRole);
-    if (devPreviewEnabled) {
-      setEmail(nextRole === "owner" ? defaultOwnerEmail : defaultStaffEmail);
-      setPassword(defaultPreviewPassword);
-    }
-  };
+  const Icon = role === "owner" ? ShieldCheck : UserCheck;
 
   return (
-    <form action={formAction} className="space-y-5">
-      {devPreviewEnabled && (
-        <div className="space-y-2.5 border border-brand-500/30 bg-brand-700/10 p-3.5 text-xs">
-          <div className="flex items-center gap-2 font-medium text-brand-100">
-            <ShieldCheck aria-hidden className="size-4 text-brand-500" />
-            <span>Hızlı Giriş Rolü (Yerel Önizleme)</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => handleRoleSwitch("owner")}
-              className={`border px-3 py-2 text-left text-xs transition-colors ${
+    <form
+      action={formAction}
+      onClick={onSelect}
+      className={`flex flex-col justify-between space-y-4 border p-5 transition-all ${
+        isSelected
+          ? "border-brand-500 bg-[#171c24] ring-1 ring-brand-500/30"
+          : "border-white/12 bg-[#151920] hover:border-white/30"
+      }`}
+    >
+      <div className="space-y-4">
+        <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-3">
+          <div className="flex items-center gap-2.5">
+            <span
+              className={`flex size-9 shrink-0 items-center justify-center border ${
                 role === "owner"
-                  ? "border-brand-500 bg-brand-700/30 font-medium text-white"
-                  : "border-white/15 bg-white/[0.02] text-fog hover:text-white"
+                  ? "border-brand-500/40 bg-brand-700/20 text-brand-500"
+                  : "border-white/15 bg-white/[0.04] text-fog"
               }`}
             >
-              Mağaza Sahibi
-              <span className="block text-[10px] text-fog">
-                Tam yetki (maliyet & ciro açık)
-              </span>
-            </button>
+              <Icon aria-hidden className="size-4" />
+            </span>
+            <div>
+              <h2 className="font-serif text-lg text-white">{title}</h2>
+              <p className="text-[11px] text-fog">{subtitle}</p>
+            </div>
+          </div>
+          {isSelected && (
+            <span className="border border-brand-500/40 bg-brand-700/20 px-2 py-0.5 text-[10px] font-medium tracking-wider text-brand-100 uppercase">
+              Seçili
+            </span>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor={`email-${role}`}
+            className="mb-1.5 block text-[11px] font-medium tracking-wider text-fog uppercase"
+          >
+            Kullanıcı E-Posta
+          </label>
+          <input
+            id={`email-${role}`}
+            name="email"
+            type="email"
+            required
+            autoComplete="username"
+            value={email}
+            onFocus={onSelect}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder={
+              role === "owner" ? "yonetici@magaza.com" : "personel@magaza.com"
+            }
+            className="w-full border border-white/20 bg-[#10141a] px-3 py-2.5 text-base text-white placeholder:text-muted focus:border-brand-500 focus:outline-none sm:text-sm"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor={`password-${role}`}
+            className="mb-1.5 block text-[11px] font-medium tracking-wider text-fog uppercase"
+          >
+            Şifre
+          </label>
+          <div className="relative">
+            <input
+              id={`password-${role}`}
+              name="password"
+              type={showPassword ? "text" : "password"}
+              required
+              autoComplete="current-password"
+              value={password}
+              onFocus={onSelect}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full border border-white/20 bg-[#10141a] py-2.5 pr-10 pl-3 text-base text-white placeholder:text-muted focus:border-brand-500 focus:outline-none sm:text-sm"
+            />
             <button
               type="button"
-              onClick={() => handleRoleSwitch("staff")}
-              className={`border px-3 py-2 text-left text-xs transition-colors ${
-                role === "staff"
-                  ? "border-brand-500 bg-brand-700/30 font-medium text-white"
-                  : "border-white/15 bg-white/[0.02] text-fog hover:text-white"
-              }`}
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-fog hover:text-white"
             >
-              Satış Personeli
-              <span className="block text-[10px] text-fog">
-                Stok & satış (finans kısıtlı)
-              </span>
+              {showPassword ? (
+                <EyeOff aria-hidden className="size-4" />
+              ) : (
+                <Eye aria-hidden className="size-4" />
+              )}
             </button>
           </div>
         </div>
-      )}
 
-      <div>
-        <label
-          htmlFor="email"
-          className="mb-1.5 block text-xs font-medium tracking-wider text-fog uppercase"
-        >
-          Kullanıcı E-Posta
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          required
-          autoComplete="username"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="ornek@magaza.com"
-          className="w-full border border-white/20 bg-[#14181f] px-3.5 py-2.5 text-base text-white placeholder:text-muted focus:border-brand-500 focus:outline-none sm:text-sm"
-        />
-      </div>
-
-      <div>
-        <label
-          htmlFor="password"
-          className="mb-1.5 block text-xs font-medium tracking-wider text-fog uppercase"
-        >
-          Şifre
-        </label>
-        <div className="relative">
-          <input
-            id="password"
-            name="password"
-            type={showPassword ? "text" : "password"}
-            required
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full border border-white/20 bg-[#14181f] py-2.5 pr-11 pl-3.5 text-base text-white placeholder:text-muted focus:border-brand-500 focus:outline-none sm:text-sm"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((prev) => !prev)}
-            aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}
-            className="absolute inset-y-0 right-0 flex items-center px-3 text-fog hover:text-white"
+        {state.error && (
+          <div
+            role="alert"
+            className="border border-red-400/40 bg-red-950/40 p-2.5 text-xs leading-5 text-red-200"
           >
-            {showPassword ? (
-              <EyeOff aria-hidden className="size-4" />
-            ) : (
-              <Eye aria-hidden className="size-4" />
-            )}
-          </button>
-        </div>
+            {state.error}
+          </div>
+        )}
       </div>
-
-      {state.error && (
-        <div
-          role="alert"
-          className="border border-red-400/40 bg-red-950/40 p-3 text-xs leading-5 text-red-200"
-        >
-          {state.error}
-        </div>
-      )}
 
       <button
         type="submit"
         disabled={isPending}
-        className="inline-flex w-full items-center justify-center gap-2 bg-brand-600 px-5 py-3 text-xs font-semibold tracking-[0.18em] text-white uppercase transition-colors hover:bg-brand-700 disabled:opacity-50"
+        className={`inline-flex w-full items-center justify-center gap-2 px-4 py-3 text-xs font-semibold tracking-[0.16em] uppercase transition-colors disabled:opacity-50 ${
+          role === "owner"
+            ? "bg-brand-600 text-white hover:bg-brand-700"
+            : "border border-white/25 bg-white/[0.08] text-white hover:bg-white/15"
+        }`}
       >
-        <Lock aria-hidden className="size-4" />
-        {isPending ? "Giriş yapılıyor..." : "Yönetim Paneline Giriş Yap"}
+        <Lock aria-hidden className="size-3.5" />
+        {isPending
+          ? "Giriş yapılıyor..."
+          : role === "owner"
+            ? "Mağaza Sahibi Girişi"
+            : "Satış Personeli Girişi"}
       </button>
     </form>
+  );
+}
+
+export function AdminLoginForm({
+  devPreviewEnabled,
+  defaultOwnerEmail,
+  defaultStaffEmail,
+  defaultPreviewPassword,
+}: LoginFormProps) {
+  const [selectedRole, setSelectedRole] = useState<"owner" | "staff">("owner");
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <RoleLoginCard
+        role="owner"
+        title="Mağaza Sahibi"
+        subtitle="Tam yetki · Maliyet, ciro, personel & ayarlar"
+        defaultEmail={devPreviewEnabled ? defaultOwnerEmail : ""}
+        defaultPassword={devPreviewEnabled ? defaultPreviewPassword : ""}
+        isSelected={selectedRole === "owner"}
+        onSelect={() => setSelectedRole("owner")}
+      />
+
+      <RoleLoginCard
+        role="staff"
+        title="Satış Personeli"
+        subtitle="Mağaza içi POS satış, stok & halı kataloğu"
+        defaultEmail={devPreviewEnabled ? defaultStaffEmail : ""}
+        defaultPassword={devPreviewEnabled ? defaultPreviewPassword : ""}
+        isSelected={selectedRole === "staff"}
+        onSelect={() => setSelectedRole("staff")}
+      />
+    </div>
   );
 }
