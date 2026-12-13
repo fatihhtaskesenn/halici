@@ -10,12 +10,12 @@ import type { UserRole } from "@/types/common";
 export const DEV_SESSION_COOKIE = "halici_admin_preview";
 
 /**
- * Yerel geliştirme oturum sistemi YALNIZCA production dışında ve Supabase henüz
- * bağlanmadığında aktiftir. Canlı yayında (NODE_ENV === "production") ve Supabase
- * tanımlandığında kesin olarak devre dışıdır.
+ * Yerel / demo önizleme oturum sistemi YALNIZCA Supabase henüz bağlanmadığında
+ * aktiftir. Supabase ortam değişkenleri tanımlandığı anda otomatik olarak devre
+ * dışı kalır ve yalnızca gerçek Supabase Auth kabul edilir.
  */
 export function isDevPreviewAuthEnabled(): boolean {
-  return process.env.NODE_ENV !== "production" && !isSupabaseConfigured();
+  return !isSupabaseConfigured();
 }
 
 export const DEV_PREVIEW_CREDENTIALS = {

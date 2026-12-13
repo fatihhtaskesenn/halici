@@ -48,17 +48,17 @@ function RoleLoginCard({
     <form
       action={formAction}
       onClick={onSelect}
-      className={`flex flex-col justify-between space-y-4 border p-5 transition-all ${
+      className={`flex flex-col justify-between space-y-3 border p-4 transition-all sm:space-y-4 sm:p-5 ${
         isSelected
           ? "border-brand-500 bg-[#171c24] ring-1 ring-brand-500/30"
           : "border-white/12 bg-[#151920] hover:border-white/30"
       }`}
     >
-      <div className="space-y-4">
-        <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-3">
+      <div className="space-y-3 sm:space-y-4">
+        <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-2.5 sm:pb-3">
           <div className="flex items-center gap-2.5">
             <span
-              className={`flex size-9 shrink-0 items-center justify-center border ${
+              className={`flex size-8 shrink-0 items-center justify-center border sm:size-9 ${
                 role === "owner"
                   ? "border-brand-500/40 bg-brand-700/20 text-brand-500"
                   : "border-white/15 bg-white/[0.04] text-fog"
@@ -67,12 +67,12 @@ function RoleLoginCard({
               <Icon aria-hidden className="size-4" />
             </span>
             <div>
-              <h2 className="font-serif text-lg text-white">{title}</h2>
-              <p className="text-[11px] text-fog">{subtitle}</p>
+              <h2 className="font-serif text-base text-white sm:text-lg">{title}</h2>
+              <p className="text-[10px] leading-snug text-fog sm:text-[11px]">{subtitle}</p>
             </div>
           </div>
           {isSelected && (
-            <span className="border border-brand-500/40 bg-brand-700/20 px-2 py-0.5 text-[10px] font-medium tracking-wider text-brand-100 uppercase">
+            <span className="shrink-0 border border-brand-500/40 bg-brand-700/20 px-1.5 py-0.5 text-[9px] font-medium tracking-wider text-brand-100 uppercase sm:px-2 sm:text-[10px]">
               Seçili
             </span>
           )}
@@ -81,7 +81,7 @@ function RoleLoginCard({
         <div>
           <label
             htmlFor={`email-${role}`}
-            className="mb-1.5 block text-[11px] font-medium tracking-wider text-fog uppercase"
+            className="mb-1 block text-[10px] font-medium tracking-wider text-fog uppercase sm:mb-1.5 sm:text-[11px]"
           >
             Kullanıcı E-Posta
           </label>
@@ -97,14 +97,14 @@ function RoleLoginCard({
             placeholder={
               role === "owner" ? "yonetici@magaza.com" : "personel@magaza.com"
             }
-            className="w-full border border-white/20 bg-[#10141a] px-3 py-2.5 text-base text-white placeholder:text-muted focus:border-brand-500 focus:outline-none sm:text-sm"
+            className="w-full border border-white/20 bg-[#10141a] px-3 py-2 text-base text-white placeholder:text-muted focus:border-brand-500 focus:outline-none sm:py-2.5 sm:text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor={`password-${role}`}
-            className="mb-1.5 block text-[11px] font-medium tracking-wider text-fog uppercase"
+            className="mb-1 block text-[10px] font-medium tracking-wider text-fog uppercase sm:mb-1.5 sm:text-[11px]"
           >
             Şifre
           </label>
@@ -118,7 +118,7 @@ function RoleLoginCard({
               value={password}
               onFocus={onSelect}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full border border-white/20 bg-[#10141a] py-2.5 pr-10 pl-3 text-base text-white placeholder:text-muted focus:border-brand-500 focus:outline-none sm:text-sm"
+              className="w-full border border-white/20 bg-[#10141a] py-2 pr-10 pl-3 text-base text-white placeholder:text-muted focus:border-brand-500 focus:outline-none sm:py-2.5 sm:text-sm"
             />
             <button
               type="button"
@@ -148,7 +148,7 @@ function RoleLoginCard({
       <button
         type="submit"
         disabled={isPending}
-        className={`inline-flex w-full items-center justify-center gap-2 px-4 py-3 text-xs font-semibold tracking-[0.16em] uppercase transition-colors disabled:opacity-50 ${
+        className={`inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 text-[11px] font-semibold tracking-[0.14em] uppercase transition-colors disabled:opacity-50 sm:py-3 sm:text-xs sm:tracking-[0.16em] ${
           role === "owner"
             ? "bg-brand-600 text-white hover:bg-brand-700"
             : "border border-white/25 bg-white/[0.08] text-white hover:bg-white/15"
@@ -174,7 +174,7 @@ export function AdminLoginForm({
   const [selectedRole, setSelectedRole] = useState<"owner" | "staff">("owner");
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
       <RoleLoginCard
         role="owner"
         title="Mağaza Sahibi"

@@ -88,7 +88,7 @@ export async function loginAdminAction(
     cookieStore.set(DEV_SESSION_COOKIE, token, {
       httpOnly: true,
       sameSite: "lax",
-      secure: false,
+      secure: process.env.NODE_ENV === "production",
       path: "/",
       maxAge: 12 * 60 * 60,
     });
