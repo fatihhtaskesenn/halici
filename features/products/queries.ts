@@ -110,6 +110,25 @@ export async function getProducts(
     result.sort((a, b) => effectivePrice(a) - effectivePrice(b));
   } else if (filters.sirala === "fiyat-azalan") {
     result.sort((a, b) => effectivePrice(b) - effectivePrice(a));
+  } else if (filters.sirala === "cok-satan") {
+    const db = readLocalDb();
+    const soldMap = new Map<string, number>();
+    for (const sale of db.sales) {
+      if (sale.status !== "completed") continue;
+      for (const item of sale.items) {
+        soldMap.set(item.productId, (soldMap.get(item.productId) ?? 0) + item.quantity);
+      }
+    }
+    const featuredIds = new Set(
+      db.products.filter((p) => p.isFeatured).map((p) => p.id)
+    );
+    result.sort((a, b) => {
+      const diff = (soldMap.get(b.id) ?? 0) - (soldMap.get(a.id) ?? 0);
+      if (diff !== 0) return diff;
+      const af = featuredIds.has(a.id) ? 1 : 0;
+      const bf = featuredIds.has(b.id) ? 1 : 0;
+      return bf - af;
+    });
   }
 
   return result;

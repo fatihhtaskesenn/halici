@@ -138,6 +138,38 @@ export default async function HomePage() {
         </ul>
       </section>
 
+      {/* ÇOK SATANLAR (Ana Sayfada Öne Çıkan İlk Vitrin) */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-5 sm:pt-24 lg:px-8">
+        <Reveal className="flex items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow">En Çok Tercih Edilenler</p>
+            <h2 className="mt-2 font-serif text-2xl tracking-tight text-chalk sm:mt-3 sm:text-4xl">
+              Çok Satan Halılar
+            </h2>
+          </div>
+          <Link
+            href="/urunler?sirala=cok-satan"
+            className="link-u text-[11px] font-medium tracking-[0.2em] text-chalk uppercase hover:text-brand-500"
+          >
+            Tümünü gör
+          </Link>
+        </Reveal>
+
+        <div className="mt-6 grid grid-cols-2 gap-x-3.5 gap-y-10 sm:mt-8 sm:gap-x-5 sm:gap-y-12 lg:grid-cols-4">
+          {bestSellers.map((product, index) => (
+            <Reveal key={product.id} delay={(index % 4) * 70}>
+              <div className="relative">
+                <span className="pointer-events-none absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 border border-brand-500/50 bg-ink/85 px-2 py-0.5 text-[10px] font-medium tracking-wider text-brand-100 uppercase backdrop-blur-xs">
+                  <Award aria-hidden className="size-3 text-brand-500" />
+                  #{index + 1} Çok Satan
+                </span>
+                <ProductCard product={product} />
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
       {/* ÖNE ÇIKANLAR */}
       <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-5 sm:pt-28 lg:px-8">
         <Reveal className="flex items-end justify-between gap-4">
@@ -214,38 +246,6 @@ export default async function HomePage() {
                   </h3>
                 </div>
               </Link>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* ÇOK SATANLAR */}
-      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-5 sm:pt-24 lg:px-8">
-        <Reveal className="flex items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">En Çok Tercih Edilenler</p>
-            <h2 className="mt-2 font-serif text-2xl tracking-tight text-chalk sm:mt-3 sm:text-4xl">
-              Çok Satan Halılar
-            </h2>
-          </div>
-          <Link
-            href="/cok-satanlar"
-            className="link-u text-[11px] font-medium tracking-[0.2em] text-chalk uppercase hover:text-brand-500"
-          >
-            Tümünü gör
-          </Link>
-        </Reveal>
-
-        <div className="mt-6 grid grid-cols-2 gap-x-3.5 gap-y-10 sm:mt-8 sm:gap-x-5 sm:gap-y-12 lg:grid-cols-4">
-          {bestSellers.map((product, index) => (
-            <Reveal key={product.id} delay={(index % 4) * 70}>
-              <div className="relative">
-                <span className="pointer-events-none absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 border border-brand-500/50 bg-ink/85 px-2 py-0.5 text-[10px] font-medium tracking-wider text-brand-100 uppercase backdrop-blur-xs">
-                  <Award aria-hidden className="size-3 text-brand-500" />
-                  Çok Satan
-                </span>
-                <ProductCard product={product} />
-              </div>
             </Reveal>
           ))}
         </div>

@@ -26,7 +26,11 @@ function single(value: string | string[] | undefined): string | undefined {
 }
 
 function parseSort(value: string | undefined): ProductSort | undefined {
-  return value === "fiyat-artan" || value === "fiyat-azalan" ? value : undefined;
+  return value === "cok-satan" ||
+    value === "fiyat-artan" ||
+    value === "fiyat-azalan"
+    ? value
+    : undefined;
 }
 
 export default async function CatalogPage({

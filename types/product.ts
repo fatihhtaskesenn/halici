@@ -32,7 +32,7 @@ export interface Product {
   images: string[];
 }
 
-export type ProductSort = "yeni" | "fiyat-artan" | "fiyat-azalan";
+export type ProductSort = "yeni" | "cok-satan" | "fiyat-artan" | "fiyat-azalan";
 
 export interface ProductFilters {
   q?: string;

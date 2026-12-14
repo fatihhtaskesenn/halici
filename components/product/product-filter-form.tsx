@@ -88,6 +88,9 @@ export function ProductFilterForm({ categories, colors, values }: Props) {
           <option value="" className={optionClass}>
             Varsayılan
           </option>
+          <option value="cok-satan" className={optionClass}>
+            Çok Satanlar
+          </option>
           <option value="fiyat-artan" className={optionClass}>
             Fiyat: düşükten yükseğe
           </option>

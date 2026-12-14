@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, Home, Layers, LayoutGrid, MapPin } from "lucide-react";
+import { Home, Layers, LayoutGrid, MapPin, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/", label: "Ana Sayfa", icon: Home },
   { href: "/urunler", label: "Halılar", icon: LayoutGrid },
   { href: "/koleksiyonlar", label: "Koleksiyon", icon: Layers },
-  { href: "/cok-satanlar", label: "Çok Satan", icon: Award },
+  { href: "/magazamiz", label: "Mağazamız", icon: Store },
   { href: "/iletisim", label: "İletişim", icon: MapPin },
 ] as const;
 
