@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Award } from "lucide-react";
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { CategoryIcon } from "@/components/product/category-icon";
+import { CollectionIcon } from "@/components/product/collection-icon";
 import { ProductCard } from "@/components/product/product-card";
 import { Reveal } from "@/components/ui/reveal";
 import {
@@ -241,8 +242,12 @@ export default async function HomePage() {
                   <p className="text-[10px] tracking-[0.16em] text-brand-500 uppercase">
                     {col.subtitle}
                   </p>
-                  <h3 className="mt-1 font-serif text-base text-chalk group-hover:text-white sm:text-lg">
-                    {col.name}
+                  <h3 className="mt-1 flex items-center gap-2 font-serif text-base text-chalk group-hover:text-white sm:text-lg">
+                    <CollectionIcon
+                      slug={col.slug}
+                      className="size-4 text-brand-500/90"
+                    />
+                    <span>{col.name}</span>
                   </h3>
                 </div>
               </Link>
