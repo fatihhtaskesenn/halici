@@ -122,8 +122,94 @@ export default async function AdminProductsPage({
         </div>
       </form>
 
-      {/* Ürün Listesi */}
-      <div className="overflow-x-auto border border-white/10 bg-[#1b2028]">
+      {/* Mobil Ürün Kartları (Kaydırmasız) */}
+      <div className="space-y-2.5 md:hidden">
+        {filtered.map((p) => {
+          const area = ((p.widthCm * p.lengthCm) / 10_000).toFixed(2);
+          const img = p.images[0];
+          const activePrice =
+            p.salePriceKurus !== undefined && p.salePriceKurus < p.priceKurus
+              ? p.salePriceKurus
+              : p.priceKurus;
+          return (
+            <div
+              key={p.id}
+              className="space-y-2.5 border border-white/10 bg-[#1b2028] p-3.5 text-xs"
+            >
+              <div className="flex items-start gap-3">
+                {img ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={img}
+                    alt={p.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-14 w-11 shrink-0 border border-white/10 object-cover"
+                  />
+                ) : (
+                  <span className="flex h-14 w-11 shrink-0 items-center justify-center border border-white/10 bg-white/5 text-[9px] text-muted">
+                    Yok
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <Link
+                      href={`/admin/urunler/${p.id}`}
+                      className="font-medium leading-snug text-white hover:text-brand-500"
+                    >
+                      {p.name}
+                    </Link>
+                    <span
+                      className={`shrink-0 border px-1.5 py-0.5 text-[10px] tabular-nums ${
+                        p.stockQty === 0
+                          ? "border-red-400/35 bg-red-950/35 text-red-200"
+                          : p.stockQty <= p.minStockQty
+                            ? "border-amber-400/35 bg-amber-950/35 text-amber-200"
+                            : "border-emerald-400/35 bg-emerald-950/35 text-emerald-200"
+                      }`}
+                    >
+                      {p.stockQty} ad.
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-muted">
+                    {p.sku} · {p.widthCm}×{p.lengthCm} cm ({area} m²)
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="font-semibold text-white tabular-nums">
+                      {formatCurrencyFromKurus(activePrice)}
+                    </span>
+                    <span className="text-[11px] text-fog">
+                      {p.rackLocation || "Konumsuz"}
+                    </span>
+                    <span
+                      className={`text-[10px] ${
+                        p.isPublished ? "text-emerald-300" : "text-muted"
+                      }`}
+                    >
+                      {p.isPublished ? "Vitrinde" : "Gizli"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-white/10 pt-2">
+                <ProductRowActions
+                  productId={p.id}
+                  sku={p.sku}
+                  priceKurus={p.priceKurus}
+                  stockQty={p.stockQty}
+                  rackLocation={p.rackLocation}
+                  isArchived={p.isArchived}
+                  isOwner={isOwner}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Masaüstü Ürün Listesi */}
+      <div className="hidden overflow-x-auto border border-white/10 bg-[#1b2028] md:block">
         <table className="w-full min-w-[880px] text-left text-xs">
           <thead className="border-b border-white/10 bg-[#161a21] text-[11px] text-muted uppercase">
             <tr>

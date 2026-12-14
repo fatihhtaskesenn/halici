@@ -38,12 +38,91 @@ export default async function AdminSalesPage() {
       <PosSaleBuilder products={products} />
 
       {/* Satış Geçmişi */}
-      <section className="border border-white/10 bg-[#1b2028] p-5">
+      <section className="border border-white/10 bg-[#1b2028] p-4 sm:p-5">
         <h2 className="border-b border-white/10 pb-3 font-serif text-lg text-white">
           Satış Geçmişi ({sales.length} kayıt)
         </h2>
 
-        <div className="mt-4 overflow-x-auto">
+        {/* Mobil Satış Kartları (Kaydırmasız) */}
+        <div className="mt-3 space-y-2.5 md:hidden">
+          {sales.map((s) => (
+            <div
+              key={s.id}
+              className="space-y-2 border border-white/10 bg-[#151920] p-3.5 text-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <Link
+                    href={`/admin/satislar/${s.id}`}
+                    className="font-medium text-white hover:text-brand-500"
+                  >
+                    {s.receiptNo}
+                  </Link>
+                  <p className="text-[11px] text-muted">
+                    {formatDateTR(s.soldAt)} · {s.soldByName}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="font-semibold text-white tabular-nums">
+                    {formatCurrencyFromKurus(s.totalKurus)}
+                  </p>
+                  <span
+                    className={`text-[10px] uppercase ${
+                      s.status === "completed"
+                        ? "text-emerald-300"
+                        : "text-red-300"
+                    }`}
+                  >
+                    {s.status === "completed"
+                      ? "Tamamlandı"
+                      : s.status === "returned"
+                        ? "İade Alındı"
+                        : "İptal"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="text-[11px] text-fog">
+                <span className="block">
+                  {s.customerName || "Mağaza Müşterisi"} ·{" "}
+                  {PAYMENT_LABELS[s.paymentMethod] ?? s.paymentMethod}
+                </span>
+                {s.items.map((it) => (
+                  <span key={it.id} className="block text-muted">
+                    {it.quantity}× {it.skuSnapshot} ({it.sizeSnapshot})
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-end gap-2 border-t border-white/10 pt-2">
+                <Link
+                  href={`/admin/satislar/${s.id}`}
+                  className="border border-white/20 px-3 py-1 text-[11px] text-white"
+                >
+                  Fişi Gör
+                </Link>
+                {s.status === "completed" && (
+                  <form action={cancelOrReturnSaleAction}>
+                    <input type="hidden" name="saleId" value={s.id} />
+                    <input
+                      type="hidden"
+                      name="nextStatus"
+                      value="returned"
+                    />
+                    <button
+                      type="submit"
+                      className="border border-amber-400/35 px-2.5 py-1 text-[11px] text-amber-200"
+                    >
+                      İade Al
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 hidden overflow-x-auto md:block">
           <table className="w-full min-w-[760px] text-left text-xs">
             <thead className="border-b border-white/10 text-[11px] text-muted uppercase">
               <tr>

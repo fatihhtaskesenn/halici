@@ -342,7 +342,39 @@ export default async function AdminDashboardPage({
           </Link>
         </div>
 
-        <div className="mt-4 overflow-x-auto">
+        {/* Mobil Son Stok Hareketleri */}
+        <div className="mt-3 space-y-2 md:hidden">
+          {stats.recentMovements.map((m) => (
+            <div
+              key={m.id}
+              className="flex items-start justify-between gap-2 border border-white/10 bg-[#151920] p-3 text-xs"
+            >
+              <div className="min-w-0">
+                <p className="truncate font-medium text-white">
+                  {m.productSku} — {m.productName}
+                </p>
+                <p className="text-[11px] text-muted">
+                  {formatDateTR(m.createdAt)} ·{" "}
+                  {MOVEMENT_LABELS[m.movementType] ?? m.movementType}
+                </p>
+              </div>
+              <div className="shrink-0 text-right tabular-nums">
+                <span
+                  className={`block font-semibold ${
+                    m.deltaQty > 0 ? "text-emerald-300" : "text-amber-300"
+                  }`}
+                >
+                  {m.deltaQty > 0 ? `+${m.deltaQty}` : m.deltaQty}
+                </span>
+                <span className="text-[10px] text-muted">
+                  Yeni: {m.nextQty}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 hidden overflow-x-auto md:block">
           <table className="w-full min-w-[600px] text-left text-xs">
             <thead className="border-b border-white/10 text-[11px] text-muted uppercase">
               <tr>

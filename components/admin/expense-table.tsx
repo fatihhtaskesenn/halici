@@ -107,7 +107,62 @@ export function ExpenseTable({ expenses }: { expenses: ExpenseRecord[] }) {
   const [editingId, setEditingId] = useState<string | null>(null);
 
   return (
-    <table className="w-full min-w-[720px] text-left text-xs">
+    <>
+      {/* Mobil Gider Kartları (Kaydırmasız) */}
+      <div className="space-y-2.5 md:hidden">
+        {expenses.map((exp) => (
+          <div
+            key={exp.id}
+            className={`space-y-2 border border-white/10 bg-[#151920] p-3.5 text-xs ${
+              exp.isCancelled ? "opacity-55" : ""
+            }`}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-medium text-white">{exp.category}</p>
+                <p className="text-[11px] text-muted">
+                  {formatDateTR(exp.expenseDate)} ·{" "}
+                  {PAYMENT_LABELS[exp.paymentMethod] ?? exp.paymentMethod}
+                </p>
+              </div>
+              <span className="shrink-0 font-semibold text-white tabular-nums">
+                {formatCurrencyFromKurus(exp.amountKurus)}
+              </span>
+            </div>
+            <p className="text-[11px] text-fog">{exp.description}</p>
+            <div className="flex items-center justify-end gap-2 border-t border-white/10 pt-2">
+              {exp.isCancelled ? (
+                <>
+                  <span className="text-[11px] text-red-300">İptal</span>
+                  <form action={restoreExpenseAction}>
+                    <input type="hidden" name="expenseId" value={exp.id} />
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-1 border border-white/15 px-2.5 py-1 text-[11px] text-fog"
+                    >
+                      <RotateCcw aria-hidden className="size-3" />
+                      Geri Al
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <form action={cancelExpenseAction}>
+                  <input type="hidden" name="expenseId" value={exp.id} />
+                  <button
+                    type="submit"
+                    className="border border-red-400/35 px-2.5 py-1 text-[11px] text-red-200"
+                  >
+                    İptal Et
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Masaüstü Tablo */}
+      <table className="hidden w-full min-w-[720px] text-left text-xs md:table">
       <thead className="border-b border-white/10 text-[11px] text-muted uppercase">
         <tr>
           <th className="py-2.5">Tarih</th>
@@ -184,5 +239,6 @@ export function ExpenseTable({ expenses }: { expenses: ExpenseRecord[] }) {
         )}
       </tbody>
     </table>
+    </>
   );
 }

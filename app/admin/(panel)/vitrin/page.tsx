@@ -170,8 +170,107 @@ export default async function AdminVitrinPage({
           </form>
         </div>
 
-        {/* Vitrin Ürün Tablosu */}
-        <div className="overflow-x-auto border border-white/10 bg-[#1b2028]">
+        {/* Mobil Vitrin Kartları (Kaydırmasız) */}
+        <div className="space-y-2.5 md:hidden">
+          {filtered.map((p) => {
+            const img = p.images[0];
+            const activePrice =
+              p.salePriceKurus !== undefined && p.salePriceKurus < p.priceKurus
+                ? p.salePriceKurus
+                : p.priceKurus;
+            return (
+              <div
+                key={p.id}
+                className="space-y-2.5 border border-white/10 bg-[#1b2028] p-3.5 text-xs"
+              >
+                <div className="flex items-start gap-3">
+                  {img ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={img}
+                      alt={p.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-14 w-11 shrink-0 border border-white/10 object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-14 w-11 shrink-0 items-center justify-center border border-white/10 bg-white/5 text-[9px] text-muted">
+                      Yok
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium leading-snug text-white">
+                      {p.name}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-muted">
+                      {p.sku} · {p.widthCm}×{p.lengthCm} cm ·{" "}
+                      {catMap.get(p.categorySlug) ?? p.categorySlug}
+                    </p>
+                    <div className="mt-1.5 flex items-center justify-between">
+                      <span className="font-semibold text-white tabular-nums">
+                        {formatCurrencyFromKurus(activePrice)}
+                      </span>
+                      <span className="text-[11px] text-fog">
+                        Stok: {p.stockQty} adet
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2">
+                  <div className="flex items-center gap-1.5">
+                    <form action={toggleProductVitrinFieldAction}>
+                      <input type="hidden" name="productId" value={p.id} />
+                      <input type="hidden" name="field" value="isPublished" />
+                      <button
+                        type="submit"
+                        className={`inline-flex items-center gap-1 border px-2 py-1 text-[11px] font-medium ${
+                          p.isPublished
+                            ? "border-emerald-400/40 bg-emerald-950/40 text-emerald-200"
+                            : "border-white/15 bg-white/[0.03] text-muted"
+                        }`}
+                      >
+                        {p.isPublished ? (
+                          <>
+                            <Eye aria-hidden className="size-3" /> Yayında
+                          </>
+                        ) : (
+                          <>
+                            <EyeOff aria-hidden className="size-3" /> Gizli
+                          </>
+                        )}
+                      </button>
+                    </form>
+                    <form action={toggleProductVitrinFieldAction}>
+                      <input type="hidden" name="productId" value={p.id} />
+                      <input type="hidden" name="field" value="isFeatured" />
+                      <button
+                        type="submit"
+                        className={`inline-flex items-center gap-1 border px-2 py-1 text-[11px] ${
+                          p.isFeatured
+                            ? "border-brand-500 bg-brand-700/30 font-medium text-brand-100"
+                            : "border-white/15 bg-white/[0.02] text-muted"
+                        }`}
+                      >
+                        <Star aria-hidden className="size-3" />
+                        {p.isFeatured ? "Seçki" : "Standart"}
+                      </button>
+                    </form>
+                  </div>
+                  <Link
+                    href={`/admin/urunler/${p.id}`}
+                    className="border border-white/20 px-2.5 py-1 text-[11px] text-white"
+                  >
+                    Düzenle
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Masaüstü Vitrin Ürün Tablosu */}
+        <div className="hidden overflow-x-auto border border-white/10 bg-[#1b2028] md:block">
           <table className="w-full min-w-[780px] text-left text-xs">
             <thead className="border-b border-white/10 bg-[#161a21] text-[11px] text-muted uppercase">
               <tr>

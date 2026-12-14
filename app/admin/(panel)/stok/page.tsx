@@ -143,13 +143,14 @@ export default async function AdminInventoryPage({
 
       {/* Stok Miktar Tablosu */}
       <section className="space-y-3">
+        {/* Filtre & Arama */}
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="flex flex-wrap gap-1.5">
             {tabs.map((t) => (
               <Link
                 key={t.id}
                 href={`/admin/stok?durum=${t.id}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
-                className={`border px-3 py-1.5 text-xs ${
+                className={`rounded-full border px-3 py-1 text-[11px] transition-colors ${
                   statusFilter === t.id
                     ? "border-brand-500 bg-brand-700/30 font-medium text-white"
                     : "border-white/15 bg-[#1b2028] text-fog hover:text-white"
@@ -160,25 +161,82 @@ export default async function AdminInventoryPage({
             ))}
           </div>
 
-          <form method="get" action="/admin/stok" className="flex gap-2">
+          <form method="get" action="/admin/stok" className="flex w-full gap-2 sm:w-auto">
             <input type="hidden" name="durum" value={statusFilter} />
             <input
               type="search"
               name="q"
               defaultValue={q}
               placeholder="SKU, askı no veya halı ara..."
-              className="border border-white/20 bg-[#14181f] px-3 py-1.5 text-xs text-white placeholder:text-muted sm:w-56"
+              className="min-w-0 flex-1 border border-white/20 bg-[#14181f] px-3 py-2 text-xs text-white placeholder:text-muted sm:w-56 sm:py-1.5"
             />
             <button
               type="submit"
-              className="border border-white/20 bg-white/[0.06] px-3 py-1.5 text-xs text-white"
+              className="shrink-0 border border-white/20 bg-white/[0.06] px-4 py-2 text-xs text-white sm:px-3 sm:py-1.5"
             >
               Ara
             </button>
           </form>
         </div>
 
-        <div className="overflow-x-auto border border-white/10 bg-[#1b2028]">
+        {/* Mobil Kart Görünümü (Sağa sola kaydırma gerektirmez) */}
+        <div className="space-y-2.5 md:hidden">
+          {filteredProducts.map((p) => {
+            const totalItemM2 = (
+              ((p.widthCm * p.lengthCm) / 10_000) *
+              p.stockQty
+            ).toFixed(1);
+            return (
+              <div
+                key={p.id}
+                className="space-y-2.5 border border-white/10 bg-[#1b2028] p-3.5 text-xs"
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="min-w-0">
+                    <p className="font-medium leading-snug text-white">
+                      {p.name}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-muted">
+                      {p.sku} · {p.widthCm} × {p.lengthCm} cm
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 border px-2 py-0.5 text-[11px] font-medium tabular-nums ${
+                      p.stockQty === 0
+                        ? "border-red-400/40 bg-red-950/40 text-red-200"
+                        : p.stockQty <= p.minStockQty
+                          ? "border-amber-400/40 bg-amber-950/40 text-amber-200"
+                          : "border-emerald-400/40 bg-emerald-950/40 text-emerald-200"
+                    }`}
+                  >
+                    {p.stockQty} adet
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2 text-[11px] text-fog">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span>{p.rackLocation || "Konumsuz"}</span>
+                    <span>{totalItemM2} m²</span>
+                    {isOwner && (
+                      <span className="text-white tabular-nums">
+                        {formatCurrencyFromKurus(p.costKurus * p.stockQty)}
+                      </span>
+                    )}
+                  </div>
+                  <Link
+                    href={`/admin/urunler/${p.id}`}
+                    className="border border-white/20 px-2.5 py-1 text-[11px] text-white hover:bg-white/10"
+                  >
+                    Düzenle
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Masaüstü Tablo Görünümü */}
+        <div className="hidden overflow-x-auto border border-white/10 bg-[#1b2028] md:block">
           <table className="w-full min-w-[780px] text-left text-xs">
             <thead className="border-b border-white/10 bg-[#161a21] text-[11px] text-muted uppercase">
               <tr>
@@ -251,11 +309,57 @@ export default async function AdminInventoryPage({
       </section>
 
       {/* Stok Hareket Geçmişi */}
-      <section className="border border-white/10 bg-[#1b2028] p-5">
+      <section className="border border-white/10 bg-[#1b2028] p-4 sm:p-5">
         <h2 className="border-b border-white/10 pb-3 font-serif text-lg text-white">
           Stok Hareket Geçmişi (Son {movements.length} İşlem)
         </h2>
-        <div className="mt-3 overflow-x-auto">
+
+        {/* Mobil Hareket Kartları */}
+        <div className="mt-3 space-y-2.5 md:hidden">
+          {movements.map((m) => (
+            <div
+              key={m.id}
+              className="space-y-2 border border-white/10 bg-[#151920] p-3 text-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-white">
+                    {m.productSku} — {m.productName}
+                  </p>
+                  <p className="text-[11px] text-muted">
+                    {formatDateTR(m.createdAt)} ·{" "}
+                    {MOVEMENT_LABELS[m.movementType] ?? m.movementType}
+                  </p>
+                </div>
+                <span
+                  className={`shrink-0 font-semibold tabular-nums ${
+                    m.deltaQty > 0 ? "text-emerald-300" : "text-amber-300"
+                  }`}
+                >
+                  {m.deltaQty > 0 ? `+${m.deltaQty}` : m.deltaQty} → {m.nextQty}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-2 text-[11px] text-muted">
+                <span className="truncate">
+                  <strong className="text-fog">{m.actorName}:</strong> {m.note}
+                </span>
+                <MovementRowActions
+                  movementId={m.id}
+                  note={m.note}
+                  canReverse={
+                    m.movementType !== "sale" &&
+                    !m.referenceSaleId &&
+                    !m.note.startsWith("[Geri alındı]") &&
+                    !m.note.startsWith("Hareket geri alma")
+                  }
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Masaüstü Hareket Tablosu */}
+        <div className="mt-3 hidden overflow-x-auto md:block">
           <table className="w-full min-w-[720px] text-left text-xs">
             <thead className="border-b border-white/10 text-[11px] text-muted uppercase">
               <tr>
