@@ -23,10 +23,25 @@ function getRangeCutoff(range: ReportRange): number {
   return 0;
 }
 
+export interface CategoryStockPoint {
+  slug: string;
+  name: string;
+  pieces: number;
+  areaM2: number;
+}
+
+export interface DailySalesPoint {
+  dateKey: string;
+  label: string;
+  soldCount: number;
+  revenueKurus: number;
+}
+
 export interface ShopOverviewStats {
   totalActiveModels: number;
   totalStockPieces: number;
   totalStockAreaM2: number;
+  healthyStockCount: number;
   publishedVitrinCount: number;
   hiddenVitrinCount: number;
   featuredVitrinCount: number;
@@ -36,6 +51,8 @@ export interface ShopOverviewStats {
   outOfStockProducts: AdminProduct[];
   recentSales: SaleRecord[];
   recentMovements: InventoryMovement[];
+  categoryBreakdown: CategoryStockPoint[];
+  dailySales7d: DailySalesPoint[];
   /** Yalnızca owner rolüne doldurulur */
   ownerFinancials?: {
     todayRevenueKurus: number;
@@ -43,6 +60,7 @@ export interface ShopOverviewStats {
     monthEstimatedGrossProfitKurus: number;
     totalStockCostValueKurus: number;
     totalStockRetailValueKurus: number;
+    paymentBreakdown30d: Record<PaymentMethod, number>;
   };
 }
 
@@ -70,6 +88,27 @@ export async function getShopOverviewStats(): Promise<ShopOverviewStats> {
     (p) => p.stockQty > 0 && p.stockQty <= p.minStockQty
   );
   const outOfStockProducts = activeProducts.filter((p) => p.stockQty === 0);
+  const healthyStockCount = Math.max(
+    0,
+    activeProducts.length - lowStockProducts.length - outOfStockProducts.length
+  );
+
+  const catNameMap = new Map(db.categories.map((c) => [c.slug, c.name]));
+  const catBuckets = new Map<string, CategoryStockPoint>();
+  for (const p of activeProducts) {
+    const prev = catBuckets.get(p.categorySlug) ?? {
+      slug: p.categorySlug,
+      name: catNameMap.get(p.categorySlug) ?? p.categorySlug,
+      pieces: 0,
+      areaM2: 0,
+    };
+    prev.pieces += p.stockQty;
+    prev.areaM2 += ((p.widthCm * p.lengthCm) / 10_000) * p.stockQty;
+    catBuckets.set(p.categorySlug, prev);
+  }
+  const categoryBreakdown = Array.from(catBuckets.values())
+    .map((c) => ({ ...c, areaM2: Math.round(c.areaM2 * 10) / 10 }))
+    .sort((a, b) => b.pieces - a.pieces);
 
   const todayCutoff = getRangeCutoff("today");
   const monthCutoff = getRangeCutoff("30d");
@@ -78,6 +117,26 @@ export async function getShopOverviewStats(): Promise<ShopOverviewStats> {
   let todayRevenueKurus = 0;
   let monthRevenueKurus = 0;
   let monthCostKurus = 0;
+  const paymentBreakdown30d: Record<PaymentMethod, number> = {
+    cash: 0,
+    card: 0,
+    transfer: 0,
+    other: 0,
+  };
+
+  // Son 7 gün grafik noktaları
+  const dailyMap = new Map<string, DailySalesPoint>();
+  const dayFormatter = new Intl.DateTimeFormat("tr-TR", { weekday: "short" });
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86_400_000);
+    const key = d.toISOString().slice(0, 10);
+    dailyMap.set(key, {
+      dateKey: key,
+      label: dayFormatter.format(d),
+      soldCount: 0,
+      revenueKurus: 0,
+    });
+  }
 
   for (const s of completedSales) {
     const t = new Date(s.soldAt).getTime();
@@ -87,13 +146,24 @@ export async function getShopOverviewStats(): Promise<ShopOverviewStats> {
     if (t >= monthCutoff) {
       monthRevenueKurus += s.totalKurus;
       monthCostKurus += s.totalCostSnapshotKurus;
+      paymentBreakdown30d[s.paymentMethod] += s.totalKurus;
+    }
+    const dayKey = new Date(s.soldAt).toISOString().slice(0, 10);
+    const pt = dailyMap.get(dayKey);
+    if (pt) {
+      pt.soldCount += s.items.reduce((acc, it) => acc + it.quantity, 0);
+      if (isOwner) {
+        pt.revenueKurus += s.totalKurus;
+      }
     }
   }
+  const dailySales7d = Array.from(dailyMap.values());
 
   return {
     totalActiveModels: activeProducts.length,
     totalStockPieces,
     totalStockAreaM2: Math.round(totalStockAreaM2 * 10) / 10,
+    healthyStockCount,
     publishedVitrinCount: activeProducts.filter((p) => p.isPublished).length,
     hiddenVitrinCount: activeProducts.filter((p) => !p.isPublished).length,
     featuredVitrinCount: activeProducts.filter(
@@ -112,7 +182,7 @@ export async function getShopOverviewStats(): Promise<ShopOverviewStats> {
     outOfStockProducts: outOfStockProducts.map((p) =>
       isOwner ? p : { ...p, costKurus: 0 }
     ),
-    recentSales: db.sales.slice(0, 6).map((s) =>
+    recentSales: db.sales.slice(0, 5).map((s) =>
       isOwner
         ? s
         : {
@@ -122,8 +192,10 @@ export async function getShopOverviewStats(): Promise<ShopOverviewStats> {
           }
     ),
     recentMovements: db.movements
-      .slice(0, 8)
+      .slice(0, 6)
       .map((m) => (isOwner ? m : { ...m, unitCostKurus: undefined })),
+    categoryBreakdown,
+    dailySales7d,
     ownerFinancials: isOwner
       ? {
           todayRevenueKurus,
@@ -131,6 +203,7 @@ export async function getShopOverviewStats(): Promise<ShopOverviewStats> {
           monthEstimatedGrossProfitKurus: monthRevenueKurus - monthCostKurus,
           totalStockCostValueKurus,
           totalStockRetailValueKurus,
+          paymentBreakdown30d,
         }
       : undefined,
   };

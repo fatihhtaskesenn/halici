@@ -9,6 +9,7 @@ import {
   ShoppingBag,
   TrendingUp,
 } from "lucide-react";
+import { OverviewCharts } from "@/components/admin/overview-charts";
 import { requireAdminUser } from "@/features/auth/session";
 import { getShopOverviewStats } from "@/features/reports/queries";
 import {
@@ -47,168 +48,170 @@ export default async function AdminDashboardPage({
   const restrictedWarning = params.yetki === "kisitli";
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-7">
       {restrictedWarning && (
         <div
           role="alert"
-          className="border border-amber-400/40 bg-amber-950/40 p-4 text-xs text-amber-200"
+          className="border border-amber-400/40 bg-amber-950/40 p-3.5 text-xs text-amber-200"
         >
           Bu alana yalnızca <strong>Mağaza Sahibi</strong> rolü erişebilir.
         </div>
       )}
 
       {/* Üst Başlık ve Hızlı İşlemler */}
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-3.5 border-b border-white/10 pb-4 sm:flex-row sm:items-end sm:pb-5">
         <div>
-          <p className="text-[11px] font-medium tracking-[0.2em] text-brand-500 uppercase">
+          <p className="text-[10px] font-medium tracking-[0.2em] text-brand-500 uppercase sm:text-[11px]">
             İşletme Kontrol Merkezi
           </p>
-          <h1 className="mt-1 font-serif text-3xl text-white">
+          <h1 className="mt-0.5 font-serif text-2xl text-white sm:mt-1 sm:text-3xl">
             Mağaza ve Vitrin Özeti
           </h1>
-          <p className="mt-1 text-xs text-fog">
-            Dükkandaki halı adetleri, m² büyüklüğü, e-ticaret vitrin durumu ve
-            son kasa hareketleri.
+          <p className="mt-0.5 text-[11px] text-fog sm:mt-1 sm:text-xs">
+            Dükkandaki halı adetleri, m² büyüklüğü, vitrin durumu ve kasa
+            grafikleri.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
           <Link
             href="/admin/satislar"
-            className="inline-flex items-center gap-1.5 bg-brand-600 px-4 py-2.5 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-brand-700"
+            className="inline-flex items-center justify-center gap-1.5 bg-brand-600 px-2.5 py-2 text-center text-[11px] font-semibold tracking-wider text-white uppercase transition-colors hover:bg-brand-700 sm:px-4 sm:py-2.5 sm:text-xs"
           >
-            <ShoppingBag aria-hidden className="size-3.5" />
-            Yeni Satış (POS)
+            <ShoppingBag aria-hidden className="size-3.5 shrink-0" />
+            <span>Satış</span>
           </Link>
           <Link
             href="/admin/urunler/yeni"
-            className="inline-flex items-center gap-1.5 border border-white/20 bg-white/[0.04] px-4 py-2.5 text-xs font-medium tracking-wider text-white uppercase transition-colors hover:bg-white/10"
+            className="inline-flex items-center justify-center gap-1.5 border border-white/20 bg-white/[0.04] px-2.5 py-2 text-center text-[11px] font-medium tracking-wider text-white uppercase transition-colors hover:bg-white/10 sm:px-4 sm:py-2.5 sm:text-xs"
           >
-            <Plus aria-hidden className="size-3.5" />
-            Yeni Halı Ekle
+            <Plus aria-hidden className="size-3.5 shrink-0" />
+            <span>Halı Ekle</span>
           </Link>
           <Link
             href="/admin/stok"
-            className="inline-flex items-center gap-1.5 border border-white/20 bg-white/[0.04] px-4 py-2.5 text-xs font-medium tracking-wider text-white uppercase transition-colors hover:bg-white/10"
+            className="inline-flex items-center justify-center gap-1.5 border border-white/20 bg-white/[0.04] px-2.5 py-2 text-center text-[11px] font-medium tracking-wider text-white uppercase transition-colors hover:bg-white/10 sm:px-4 sm:py-2.5 sm:text-xs"
           >
-            <Boxes aria-hidden className="size-3.5" />
-            Stok Girişi
+            <Boxes aria-hidden className="size-3.5 shrink-0" />
+            <span>Stok</span>
           </Link>
         </div>
       </div>
 
-      {/* Ana KPI Kartları */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="border border-white/10 bg-[#1b2028] p-5">
-          <div className="flex items-center justify-between text-xs text-fog">
-            <span>Dükkandaki Toplam Halı</span>
-            <Boxes aria-hidden className="size-4 text-brand-500" />
+      {/* Ana KPI Kartları (Mobilde 2x2 kompakt) */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+        <div className="border border-white/10 bg-[#1b2028] p-3.5 sm:p-5">
+          <div className="flex items-center justify-between text-[11px] text-fog sm:text-xs">
+            <span className="truncate">Toplam Halı</span>
+            <Boxes aria-hidden className="size-3.5 shrink-0 text-brand-500 sm:size-4" />
           </div>
-          <p className="mt-3 font-serif text-3xl text-white tabular-nums">
+          <p className="mt-2 font-serif text-2xl text-white tabular-nums sm:mt-3 sm:text-3xl">
             {formatNumberTR(stats.totalStockPieces)}{" "}
-            <span className="text-sm font-normal text-fog">adet</span>
+            <span className="text-xs font-normal text-fog sm:text-sm">ad.</span>
           </p>
-          <p className="mt-1.5 text-xs text-muted tabular-nums">
-            Toplam {formatNumberTR(stats.totalStockAreaM2)} m² ·{" "}
-            {stats.totalActiveModels} farklı model
+          <p className="mt-1 truncate text-[11px] text-muted tabular-nums sm:text-xs">
+            {formatNumberTR(stats.totalStockAreaM2)} m² · {stats.totalActiveModels}{" "}
+            model
           </p>
         </div>
 
-        <div className="border border-white/10 bg-[#1b2028] p-5">
-          <div className="flex items-center justify-between text-xs text-fog">
-            <span>E-Ticaret & Pazaryeri</span>
-            <Globe aria-hidden className="size-4 text-emerald-400" />
+        <div className="border border-white/10 bg-[#1b2028] p-3.5 sm:p-5">
+          <div className="flex items-center justify-between text-[11px] text-fog sm:text-xs">
+            <span className="truncate">Vitrin & Kanal</span>
+            <Globe aria-hidden className="size-3.5 shrink-0 text-emerald-400 sm:size-4" />
           </div>
-          <p className="mt-3 font-serif text-3xl text-white tabular-nums">
+          <p className="mt-2 font-serif text-2xl text-white tabular-nums sm:mt-3 sm:text-3xl">
             {stats.publishedVitrinCount}{" "}
-            <span className="text-sm font-normal text-fog">yayında</span>
+            <span className="text-xs font-normal text-fog sm:text-sm">
+              yayında
+            </span>
           </p>
-          <p className="mt-1.5 text-xs text-muted">
-            {stats.connectedMarketplacesCount} pazaryeri bağlı ·{" "}
+          <p className="mt-1 truncate text-[11px] text-muted sm:text-xs">
+            {stats.connectedMarketplacesCount} pazaryeri ·{" "}
             <Link
               href="/admin/vitrin"
               className="text-brand-500 hover:underline"
             >
-              Hesap Bağla →
+              Bağla →
             </Link>
           </p>
         </div>
 
-        <div className="border border-white/10 bg-[#1b2028] p-5">
-          <div className="flex items-center justify-between text-xs text-fog">
-            <span>Stok Uyarıları</span>
-            <AlertTriangle aria-hidden className="size-4 text-amber-400" />
+        <div className="border border-white/10 bg-[#1b2028] p-3.5 sm:p-5">
+          <div className="flex items-center justify-between text-[11px] text-fog sm:text-xs">
+            <span className="truncate">Stok Uyarısı</span>
+            <AlertTriangle aria-hidden className="size-3.5 shrink-0 text-amber-400 sm:size-4" />
           </div>
-          <p className="mt-3 font-serif text-3xl text-amber-300 tabular-nums">
+          <p className="mt-2 font-serif text-2xl text-amber-300 tabular-nums sm:mt-3 sm:text-3xl">
             {stats.lowStockProducts.length}{" "}
-            <span className="text-sm font-normal text-fog">kritik az stok</span>
+            <span className="text-xs font-normal text-fog sm:text-sm">kritik</span>
           </p>
-          <p className="mt-1.5 text-xs text-muted">
-            {stats.outOfStockProducts.length} model tamamen tükendi
+          <p className="mt-1 truncate text-[11px] text-muted sm:text-xs">
+            {stats.outOfStockProducts.length} model tükendi
           </p>
         </div>
 
         {user.role === "owner" && stats.ownerFinancials ? (
-          <div className="border border-brand-500/30 bg-[#1b2028] p-5">
-            <div className="flex items-center justify-between text-xs text-fog">
-              <span>Son 30 Gün Ciro</span>
-              <TrendingUp aria-hidden className="size-4 text-brand-500" />
+          <div className="border border-brand-500/30 bg-[#1b2028] p-3.5 sm:p-5">
+            <div className="flex items-center justify-between text-[11px] text-fog sm:text-xs">
+              <span className="truncate">30 Gün Ciro</span>
+              <TrendingUp aria-hidden className="size-3.5 shrink-0 text-brand-500 sm:size-4" />
             </div>
-            <p className="mt-3 font-serif text-2xl text-white tabular-nums">
+            <p className="mt-2 truncate font-serif text-xl text-white tabular-nums sm:mt-3 sm:text-2xl">
               {formatCurrencyFromKurus(stats.ownerFinancials.monthRevenueKurus)}
             </p>
-            <p className="mt-1.5 text-xs text-emerald-300/90 tabular-nums">
-              Tahmini brüt kâr:{" "}
+            <p className="mt-1 truncate text-[11px] text-emerald-300/90 tabular-nums sm:text-xs">
+              Brüt kâr:{" "}
               {formatCurrencyFromKurus(
                 stats.ownerFinancials.monthEstimatedGrossProfitKurus
               )}
             </p>
           </div>
         ) : (
-          <div className="border border-white/10 bg-[#1b2028] p-5">
-            <div className="flex items-center justify-between text-xs text-fog">
-              <span>Hızlı Katalog Erişimi</span>
-              <Layers aria-hidden className="size-4 text-brand-500" />
+          <div className="border border-white/10 bg-[#1b2028] p-3.5 sm:p-5">
+            <div className="flex items-center justify-between text-[11px] text-fog sm:text-xs">
+              <span className="truncate">Katalog</span>
+              <Layers aria-hidden className="size-3.5 shrink-0 text-brand-500 sm:size-4" />
             </div>
-            <p className="mt-3 font-serif text-2xl text-white">
+            <p className="mt-2 font-serif text-xl text-white sm:mt-3 sm:text-2xl">
               {stats.totalActiveModels} Model
             </p>
             <Link
               href="/admin/urunler"
-              className="mt-1.5 inline-flex items-center gap-1 text-xs text-brand-500 hover:underline"
+              className="mt-1 inline-flex items-center gap-1 text-[11px] text-brand-500 hover:underline sm:text-xs"
             >
-              Halı listesini aç <ArrowUpRight aria-hidden className="size-3" />
+              Listeyi aç <ArrowUpRight aria-hidden className="size-3" />
             </Link>
           </div>
         )}
       </div>
 
-      {/* Yönetici Stok Maliyet Özeti */}
+      {/* Yönetici Stok Maliyet Özeti (Mobilde kompakt 3'lü) */}
       {user.role === "owner" && stats.ownerFinancials && (
-        <div className="grid gap-4 border border-white/10 bg-[#171c23] p-5 sm:grid-cols-3">
+        <div className="grid grid-cols-3 gap-2 border border-white/10 bg-[#171c23] p-3 sm:gap-4 sm:p-5">
           <div>
-            <p className="text-[11px] tracking-wider text-muted uppercase">
-              Bugünkü Kasa Cirosu
+            <p className="text-[10px] tracking-wider text-muted uppercase sm:text-[11px]">
+              Bugün Ciro
             </p>
-            <p className="mt-1 font-serif text-xl text-white tabular-nums">
+            <p className="mt-1 truncate font-serif text-sm text-white tabular-nums sm:text-xl">
               {formatCurrencyFromKurus(stats.ownerFinancials.todayRevenueKurus)}
             </p>
           </div>
           <div>
-            <p className="text-[11px] tracking-wider text-muted uppercase">
-              Dükkandaki Stok Maliyet Değeri
+            <p className="text-[10px] tracking-wider text-muted uppercase sm:text-[11px]">
+              Stok Maliyeti
             </p>
-            <p className="mt-1 font-serif text-xl text-white tabular-nums">
+            <p className="mt-1 truncate font-serif text-sm text-white tabular-nums sm:text-xl">
               {formatCurrencyFromKurus(
                 stats.ownerFinancials.totalStockCostValueKurus
               )}
             </p>
           </div>
           <div>
-            <p className="text-[11px] tracking-wider text-muted uppercase">
-              Dükkandaki Stok Etiket Satış Değeri
+            <p className="text-[10px] tracking-wider text-muted uppercase sm:text-[11px]">
+              Etiket Değeri
             </p>
-            <p className="mt-1 font-serif text-xl text-brand-500 tabular-nums">
+            <p className="mt-1 truncate font-serif text-sm text-brand-500 tabular-nums sm:text-xl">
               {formatCurrencyFromKurus(
                 stats.ownerFinancials.totalStockRetailValueKurus
               )}
@@ -216,6 +219,18 @@ export default async function AdminDashboardPage({
           </div>
         </div>
       )}
+
+      {/* Görsel Grafikler */}
+      <OverviewCharts
+        categoryBreakdown={stats.categoryBreakdown}
+        dailySales7d={stats.dailySales7d}
+        healthyStockCount={stats.healthyStockCount}
+        lowStockCount={stats.lowStockProducts.length}
+        outOfStockCount={stats.outOfStockProducts.length}
+        totalActiveModels={stats.totalActiveModels}
+        isOwner={user.role === "owner"}
+        paymentBreakdown30d={stats.ownerFinancials?.paymentBreakdown30d}
+      />
 
       {/* Kritik & Tükenen Stok Listesi + Son Satışlar */}
       <div className="grid gap-6 lg:grid-cols-12">
