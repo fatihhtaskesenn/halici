@@ -156,3 +156,126 @@ export async function getRelatedProducts(
     .filter((p) => p.id !== product.id && p.categorySlug === product.categorySlug)
     .slice(0, limit);
 }
+
+export interface CollectionGroup {
+  slug: string;
+  name: string;
+  subtitle: string;
+  description: string;
+  coverImage: string;
+  products: Product[];
+}
+
+const COLLECTION_RULES: {
+  slug: string;
+  name: string;
+  subtitle: string;
+  description: string;
+  keywords: string[];
+}[] = [
+  {
+    slug: "klasik-madalyon",
+    name: "Klasik & Madalyon",
+    subtitle: "Zamansız miras",
+    description:
+      "Geleneksel madalyon motifleri, barok bordürler ve eskitme dokularla salonlara asalet katan özel dokumalar.",
+    keywords: ["klasik", "madalyon", "barok", "bordür", "şal", "eskitme", "vintage", "çiçek"],
+  },
+  {
+    slug: "modern-soyut",
+    name: "Modern & Soyut",
+    subtitle: "Çağdaş çizgiler",
+    description:
+      "Mermer damarlı yüzeyler, kabartma kemerler ve minimalist çerçevelerle modern yaşam alanlarına uyum sağlayan seri.",
+    keywords: ["modern", "soyut", "mermer", "metalik", "minimal", "organik", "spiral", "çerçeve", "kemer", "küp"],
+  },
+  {
+    slug: "geometrik-cizgili",
+    name: "Geometrik & Çizgili",
+    subtitle: "Net formlar",
+    description:
+      "Balıksırtı, kafes ve çizgili ritimleriyle koridorlara, çalışma odalarına ve genç mekanlara dinamizm katan halılar.",
+    keywords: ["geometrik", "çizgi", "kafes", "balıksırtı"],
+  },
+  {
+    slug: "bohem-etnik",
+    name: "Bohem & Etnik",
+    subtitle: "Sıcak dokular",
+    description:
+      "Anadolu patchwork, kırkyama ve etnik dokuma esintileriyle mekanlara doğal sıcaklık ve karakter kazandıran seçki.",
+    keywords: ["bohem", "etnik", "patchwork", "kırkyama", "mandala", "geleneksel"],
+  },
+];
+
+function resolveCollectionSlug(product: Product): string {
+  const hay = `${product.pattern ?? ""} ${product.name}`.toLocaleLowerCase("tr-TR");
+  for (const rule of COLLECTION_RULES) {
+    if (rule.keywords.some((kw) => hay.includes(kw))) {
+      return rule.slug;
+    }
+  }
+  return "modern-soyut";
+}
+
+export async function getCollectionsWithProducts(): Promise<CollectionGroup[]> {
+  const published = readPublishedProducts();
+  const buckets = new Map<string, Product[]>(
+    COLLECTION_RULES.map((r) => [r.slug, []])
+  );
+
+  for (const prod of published) {
+    const slug = resolveCollectionSlug(prod);
+    buckets.get(slug)?.push(prod);
+  }
+
+  return COLLECTION_RULES.map((rule) => {
+    const list = buckets.get(rule.slug) ?? [];
+    return {
+      slug: rule.slug,
+      name: rule.name,
+      subtitle: rule.subtitle,
+      description: rule.description,
+      coverImage: list[0]?.images[0] ?? "",
+      products: list,
+    };
+  }).filter((group) => group.products.length > 0);
+}
+
+export interface BestSellerProduct extends Product {
+  soldUnits: number;
+}
+
+export async function getBestSellers(limit = 8): Promise<BestSellerProduct[]> {
+  const db = readLocalDb();
+  const mode = db.settings.stockDisplayMode;
+
+  const soldByProductId = new Map<string, number>();
+  for (const sale of db.sales) {
+    if (sale.status !== "completed") continue;
+    for (const item of sale.items) {
+      soldByProductId.set(
+        item.productId,
+        (soldByProductId.get(item.productId) ?? 0) + item.quantity
+      );
+    }
+  }
+
+  const published = db.products.filter((p) => !p.isArchived && p.isPublished);
+
+  const ranked = [...published].sort((a, b) => {
+    const soldDiff =
+      (soldByProductId.get(b.id) ?? 0) - (soldByProductId.get(a.id) ?? 0);
+    if (soldDiff !== 0) return soldDiff;
+    const aFeatured = a.isFeatured ? 1 : 0;
+    const bFeatured = b.isFeatured ? 1 : 0;
+    if (bFeatured !== aFeatured) return bFeatured - aFeatured;
+    const aSale = a.salePriceKurus !== undefined ? 1 : 0;
+    const bSale = b.salePriceKurus !== undefined ? 1 : 0;
+    return bSale - aSale;
+  });
+
+  return ranked.slice(0, limit).map((item) => ({
+    ...toPublicProduct(item, mode),
+    soldUnits: soldByProductId.get(item.id) ?? 0,
+  }));
+}

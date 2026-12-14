@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Award } from "lucide-react";
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { CategoryIcon } from "@/components/product/category-icon";
 import { ProductCard } from "@/components/product/product-card";
 import { Reveal } from "@/components/ui/reveal";
 import {
+  getBestSellers,
   getCategories,
+  getCollectionsWithProducts,
   getFeaturedProducts,
   getTotalProductCount,
 } from "@/features/products/queries";
@@ -27,11 +29,14 @@ const STEPS = [
 ];
 
 export default async function HomePage() {
-  const [featured, categories, totalCount] = await Promise.all([
-    getFeaturedProducts(8),
-    getCategories(),
-    getTotalProductCount(),
-  ]);
+  const [featured, categories, collections, bestSellers, totalCount] =
+    await Promise.all([
+      getFeaturedProducts(8),
+      getCategories(),
+      getCollectionsWithProducts(),
+      getBestSellers(4),
+      getTotalProductCount(),
+    ]);
 
   return (
     <>
@@ -159,6 +164,91 @@ export default async function HomePage() {
             Tüm {totalCount} halıyı incele
           </Link>
         </Reveal>
+      </section>
+
+      {/* KOLEKSİYONLAR */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-5 sm:pt-24 lg:px-8">
+        <Reveal className="flex items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow">Desen & Stil Serileri</p>
+            <h2 className="mt-2 font-serif text-2xl tracking-tight text-chalk sm:mt-3 sm:text-4xl">
+              Halı Koleksiyonları
+            </h2>
+          </div>
+          <Link
+            href="/koleksiyonlar"
+            className="link-u text-[11px] font-medium tracking-[0.2em] text-chalk uppercase hover:text-brand-500"
+          >
+            Tümünü gör
+          </Link>
+        </Reveal>
+
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-5 lg:grid-cols-4">
+          {collections.map((col, idx) => (
+            <Reveal key={col.slug} delay={idx * 70}>
+              <Link
+                href={`/koleksiyonlar#${col.slug}`}
+                className="group block overflow-hidden border border-line bg-white/[0.02] transition-colors hover:border-brand-500/45"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden bg-sand/75">
+                  {col.coverImage && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={col.coverImage}
+                      alt={col.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                  <span className="absolute right-2.5 bottom-2.5 border border-white/20 bg-black/50 px-2 py-0.5 text-[10px] text-white backdrop-blur-xs">
+                    {col.products.length} model
+                  </span>
+                </div>
+                <div className="p-3.5 sm:p-4">
+                  <p className="text-[10px] tracking-[0.16em] text-brand-500 uppercase">
+                    {col.subtitle}
+                  </p>
+                  <h3 className="mt-1 font-serif text-base text-chalk group-hover:text-white sm:text-lg">
+                    {col.name}
+                  </h3>
+                </div>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ÇOK SATANLAR */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-5 sm:pt-24 lg:px-8">
+        <Reveal className="flex items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow">En Çok Tercih Edilenler</p>
+            <h2 className="mt-2 font-serif text-2xl tracking-tight text-chalk sm:mt-3 sm:text-4xl">
+              Çok Satan Halılar
+            </h2>
+          </div>
+          <Link
+            href="/cok-satanlar"
+            className="link-u text-[11px] font-medium tracking-[0.2em] text-chalk uppercase hover:text-brand-500"
+          >
+            Tümünü gör
+          </Link>
+        </Reveal>
+
+        <div className="mt-6 grid grid-cols-2 gap-x-3.5 gap-y-10 sm:mt-8 sm:gap-x-5 sm:gap-y-12 lg:grid-cols-4">
+          {bestSellers.map((product, index) => (
+            <Reveal key={product.id} delay={(index % 4) * 70}>
+              <div className="relative">
+                <span className="pointer-events-none absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 border border-brand-500/50 bg-ink/85 px-2 py-0.5 text-[10px] font-medium tracking-wider text-brand-100 uppercase backdrop-blur-xs">
+                  <Award aria-hidden className="size-3 text-brand-500" />
+                  Çok Satan
+                </span>
+                <ProductCard product={product} />
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </section>
 
       {/* NASIL ÇALIŞIR */}

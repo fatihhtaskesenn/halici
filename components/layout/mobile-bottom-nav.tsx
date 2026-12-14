@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, LayoutGrid, MapPin, Store } from "lucide-react";
+import { Award, Home, Layers, LayoutGrid, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/", label: "Ana Sayfa", icon: Home },
   { href: "/urunler", label: "Halılar", icon: LayoutGrid },
-  { href: "/magazamiz", label: "Mağazamız", icon: Store },
+  { href: "/koleksiyonlar", label: "Koleksiyon", icon: Layers },
+  { href: "/cok-satanlar", label: "Çok Satan", icon: Award },
   { href: "/iletisim", label: "İletişim", icon: MapPin },
 ] as const;
 
@@ -32,7 +33,7 @@ export function MobileBottomNav() {
       aria-label="Mobil alt menü"
       className="fixed inset-x-0 bottom-0 z-50 border-t border-white/12 bg-ink/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
     >
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-5">
         {TABS.map((tab) => {
           const active = isTabActive(tab.href);
           const Icon = tab.icon;

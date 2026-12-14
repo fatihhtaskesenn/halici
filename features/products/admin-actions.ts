@@ -122,6 +122,8 @@ async function handleImageUpload(file: File | null): Promise<string | null> {
 function revalidateAllCatalogPaths(slug?: string) {
   revalidatePath("/");
   revalidatePath("/urunler");
+  revalidatePath("/koleksiyonlar");
+  revalidatePath("/cok-satanlar");
   if (slug) {
     revalidatePath(`/urunler/${slug}`);
   }

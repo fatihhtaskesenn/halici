@@ -26,6 +26,8 @@ export function SiteFooter({ config = storeConfig }: { config?: StoreConfig }) {
           </p>
           <Link href="/" className={link}>Ana Sayfa</Link>
           <Link href="/urunler" className={link}>Halı Kataloğu</Link>
+          <Link href="/koleksiyonlar" className={link}>Koleksiyonlar</Link>
+          <Link href="/cok-satanlar" className={link}>Çok Satanlar</Link>
           <Link href="/magazamiz" className={link}>Mağazamız</Link>
           <Link href="/iletisim" className={link}>İletişim ve Konum</Link>
           <Link href="/gizlilik" className={link}>Gizlilik Bilgilendirmesi</Link>

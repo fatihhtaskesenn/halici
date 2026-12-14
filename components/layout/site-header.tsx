@@ -12,6 +12,8 @@ import { buildCallableTelHref } from "@/lib/whatsapp";
 const NAV = [
   { href: "/", label: "Ana Sayfa" },
   { href: "/urunler", label: "Halılar" },
+  { href: "/koleksiyonlar", label: "Koleksiyonlar" },
+  { href: "/cok-satanlar", label: "Çok Satanlar" },
   { href: "/magazamiz", label: "Mağazamız" },
   { href: "/iletisim", label: "İletişim" },
 ];

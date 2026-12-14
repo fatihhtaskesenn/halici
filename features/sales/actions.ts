@@ -182,6 +182,7 @@ export async function completeStoreSaleAction(
   if (res.ok) {
     revalidatePath("/");
     revalidatePath("/urunler");
+    revalidatePath("/cok-satanlar");
     revalidatePath("/admin");
     revalidatePath("/admin/satislar");
     revalidatePath("/admin/stok");
