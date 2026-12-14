@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -9,10 +10,12 @@ import {
   Layers,
   LayoutDashboard,
   LogOut,
+  Menu,
   Settings,
   ShoppingBag,
   TrendingUp,
   Users,
+  X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { logoutAdminAction } from "@/features/auth/actions";
@@ -89,9 +92,11 @@ export function AdminShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const visibleNav = ADMIN_NAV.filter(
     (item) => !item.ownerOnly || user.role === "owner"
   );
+  const bottomNav = visibleNav.slice(0, 5);
 
   const isActive = (href: string) => {
     if (href === "/admin") return pathname === "/admin";
@@ -175,9 +180,18 @@ export function AdminShell({
       </aside>
 
       {/* Mobil Üst Bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#171b22]/95 px-4 py-3 backdrop-blur-md lg:hidden">
-        <div className="flex items-center gap-2.5">
-          <Link href="/admin">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#171b22]/95 px-3.5 py-2.5 backdrop-blur-md lg:hidden">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Sol menüyü aç"
+            aria-expanded={mobileMenuOpen}
+            className="inline-flex items-center justify-center border border-white/15 bg-white/[0.04] p-2 text-white hover:bg-white/10"
+          >
+            <Menu aria-hidden className="size-4" />
+          </button>
+          <Link href="/admin" className="ml-0.5">
             <BrandLogo variant="header" inverted className="!h-9" />
           </Link>
           <span className="border border-brand-500/40 bg-brand-700/20 px-1.5 py-0.5 text-[9px] font-medium tracking-wider text-brand-100 uppercase">
@@ -206,6 +220,101 @@ export function AdminShell({
         </div>
       </header>
 
+      {/* Mobil Açılır Sol Menü Çekmecesi */}
+      {mobileMenuOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Yönetim menüsü"
+          className="fixed inset-0 z-50 flex lg:hidden"
+        >
+          <button
+            type="button"
+            aria-label="Menüyü kapat"
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-0 bg-black/65 backdrop-blur-xs"
+          />
+
+          <aside className="relative z-10 flex h-full w-72 max-w-[82vw] flex-col border-r border-white/15 bg-[#171b22] shadow-2xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-4 py-3.5">
+              <Link
+                href="/admin"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Yönetim ana sayfası"
+              >
+                <BrandLogo variant="header" inverted className="!h-10" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Menüyü kapat"
+                className="border border-white/15 p-1.5 text-fog hover:text-white"
+              >
+                <X aria-hidden className="size-4" />
+              </button>
+            </div>
+
+            <nav
+              aria-label="Mobil sol yönetim menüsü"
+              className="flex-1 space-y-1 overflow-y-auto p-3"
+            >
+              {visibleNav.map((item) => {
+                const active = isActive(item.href);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    prefetch={false}
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium transition-colors",
+                      active
+                        ? "border-l-2 border-brand-500 bg-white/[0.07] text-white"
+                        : "text-fog hover:bg-white/[0.04] hover:text-white"
+                    )}
+                  >
+                    <Icon
+                      aria-hidden
+                      className={cn(
+                        "size-4 shrink-0",
+                        active ? "text-brand-500" : "text-muted"
+                      )}
+                    />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <div className="shrink-0 space-y-2.5 border-t border-white/10 bg-[#171b22] p-4">
+              <div className="border border-white/10 bg-[#12161c] p-3 text-xs">
+                <p className="truncate font-medium text-white">
+                  {user.fullName}
+                </p>
+                <p className="mt-0.5 truncate text-[11px] text-muted">
+                  {user.email}
+                </p>
+                <span className="mt-1.5 inline-block border border-white/15 px-2 py-0.5 text-[10px] tracking-wider text-brand-100 uppercase">
+                  {user.role === "owner" ? "Mağaza Sahibi" : "Satış Personeli"}
+                </span>
+              </div>
+
+              <form action={logoutAdminAction}>
+                <button
+                  type="submit"
+                  className="flex w-full items-center justify-center gap-2 border border-red-400/25 bg-red-950/25 px-3 py-2 text-xs font-medium text-red-200 transition-colors hover:bg-red-950/50"
+                >
+                  <LogOut aria-hidden className="size-3.5" />
+                  Oturumu Kapat
+                </button>
+              </form>
+            </div>
+          </aside>
+        </div>
+      )}
+
       {/* Ana İçerik */}
       <div className="flex-1 pb-24 lg:pb-10">
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
@@ -218,12 +327,12 @@ export function AdminShell({
         aria-label="Yönetim mobil alt menü"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-white/12 bg-[#171b22]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
       >
-        <ul className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {visibleNav.map((item) => {
+        <ul className="grid grid-cols-5">
+          {bottomNav.map((item) => {
             const active = isActive(item.href);
             const Icon = item.icon;
             return (
-              <li key={item.href} className="min-w-[68px] flex-1">
+              <li key={item.href}>
                 <Link
                   href={item.href}
                   prefetch={false}
