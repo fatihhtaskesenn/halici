@@ -106,8 +106,9 @@ export async function POST(request: NextRequest) {
     const response = NextResponse.json({ ok: true });
     response.cookies.set(DEV_SESSION_COOKIE, token, {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: isHttps ? "none" : "lax",
       secure: isHttps,
+      partitioned: isHttps ? true : undefined,
       path: "/",
       maxAge: 12 * 60 * 60,
     });

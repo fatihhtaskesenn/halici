@@ -93,8 +93,9 @@ export async function loginAdminAction(
     const isHttps = headerList.get("x-forwarded-proto") === "https";
     cookieStore.set(DEV_SESSION_COOKIE, token, {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: isHttps ? "none" : "lax",
       secure: isHttps,
+      partitioned: isHttps ? true : undefined,
       path: "/",
       maxAge: 12 * 60 * 60,
     });
